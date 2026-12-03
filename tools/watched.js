@@ -68,6 +68,7 @@ const DATA = __DATA__;
   let authResolve = null;
   let ratingTarget = null;
   let selectedRating = 0;
+  let syncPrompted = false;
   let toastTimer = 0;
 
   const category = (f) => {
@@ -347,6 +348,10 @@ const DATA = __DATA__;
     const token = getToken();
     if (!token) {
       showToast('Сохранено на этом устройстве. Для синхронизации добавь токен в настройках.');
+      if (!syncPrompted) {
+        syncPrompted = true;
+        setTimeout(() => { if (syncModal.hidden) openSync(); }, 900);
+      }
       updateSyncState();
       return;
     }

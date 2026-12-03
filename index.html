@@ -190,7 +190,7 @@
     background:rgba(10,11,13,.9);
     backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   }
-  .filters{display:flex; gap:2px; flex:none}
+  .filters{display:flex; gap:2px; flex:none; flex-wrap:wrap}
   .filter{
     position:relative; background:none; border:0; border-radius:3px;
     padding:8px 12px; color:var(--muted); cursor:pointer;
@@ -203,6 +203,14 @@
     content:""; position:absolute; left:12px; right:12px; bottom:1px;
     height:1px; background:var(--amber);
   }
+  .filter-count{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:16px; height:16px; margin-left:5px; padding:0 4px;
+    border-radius:9px; background:rgba(242,236,225,.08);
+    color:var(--muted); font-size:9.5px; line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .filter[aria-pressed="true"] .filter-count{background:rgba(216,164,92,.16); color:var(--amber-soft)}
   .search{
     display:flex; align-items:center; gap:8px; flex:1 1 auto;
     max-width:340px; margin-left:auto;
@@ -246,6 +254,40 @@
     box-shadow:0 28px 55px -30px rgba(0,0,0,.95);
   }
   .card:focus-visible{outline-offset:4px}
+  .card-link{
+    display:flex; flex-direction:column; flex:1; min-width:0;
+    color:inherit; text-decoration:none;
+  }
+  .card-link:focus-visible{outline-offset:4px}
+  .card-foot{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:11px 14px; border-top:1px solid var(--line);
+    background:rgba(6,7,9,.28); min-height:48px;
+  }
+  .watch-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    background:none; border:1px solid var(--line-strong); border-radius:4px;
+    color:var(--muted); padding:7px 9px; font:inherit; font-size:10.5px;
+    line-height:1; cursor:pointer; white-space:nowrap;
+    transition:color .2s, border-color .2s, background .2s;
+  }
+  .watch-btn:hover{color:var(--ink); border-color:rgba(216,164,92,.6)}
+  .watch-btn svg{width:11px; height:11px; flex:none}
+  .watch-btn.is-watched{color:var(--amber-soft); border-color:rgba(216,164,92,.4); background:rgba(216,164,92,.07)}
+  .my-score{
+    font-size:10px; line-height:1; color:var(--faint); white-space:nowrap;
+    display:flex; align-items:baseline; gap:3px;
+  }
+  .my-score b{font-family:var(--serif); font-size:17px; font-weight:600; color:var(--amber-soft); line-height:1}
+  .my-rate{
+    position:absolute; top:10px; left:10px; z-index:2;
+    display:flex; align-items:baseline; gap:4px;
+    background:rgba(9,10,12,.72); border:1px solid rgba(216,164,92,.35);
+    border-radius:3px; padding:5px 7px;
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    font-size:12px; color:var(--amber-soft); font-variant-numeric:tabular-nums;
+  }
+  .my-rate i{font-style:normal; font-size:8px; letter-spacing:.08em; color:var(--amber)}
 
   .poster{
     position:relative; aspect-ratio:2/3; overflow:hidden;
@@ -426,6 +468,81 @@
   .credits dd{margin:0; color:var(--ink-2)}
   .sheet-actions{display:flex; align-items:center; gap:18px; margin-top:26px; flex-wrap:wrap}
 
+  /* ── dialogs: watched / auth / sync ───────────────────── */
+  .dialog{
+    position:relative; width:min(470px,100%); max-height:90vh; overflow:auto;
+    background:#101216; border:1px solid var(--line-strong); border-radius:10px;
+    padding:34px 34px 30px; box-shadow:0 50px 130px -30px #000;
+    animation:sheetIn .35s cubic-bezier(.2,.7,.2,1);
+  }
+  .dialog .eyebrow{margin-bottom:12px}
+  .dialog h2{
+    font-family:var(--serif); font-weight:500;
+    font-size:clamp(30px,4vw,38px); line-height:1.04;
+    letter-spacing:-.012em; margin:0; padding-right:24px;
+  }
+  .dialog-sub{font-size:12px; line-height:1.65; color:var(--muted); margin:12px 0 0}
+  .dialog-actions{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:24px}
+  .btn.secondary{
+    background:none; border-color:rgba(216,164,92,.45); color:var(--amber-soft);
+  }
+  .btn.secondary:hover{background:rgba(216,164,92,.08); border-color:var(--amber)}
+  .link-btn{
+    background:none; border:0; border-bottom:1px solid var(--line-strong);
+    padding:0 0 3px; color:var(--muted); font:inherit; font-size:12px;
+    cursor:pointer; transition:color .2s, border-color .2s;
+  }
+  .link-btn:hover{color:var(--ink); border-color:var(--amber)}
+  .auth-input{
+    width:100%; margin-top:18px; padding:12px 8px;
+    background:rgba(0,0,0,.25); border:1px solid var(--line-strong); border-radius:6px;
+    color:var(--ink); font:inherit; font-size:28px; letter-spacing:.42em;
+    text-align:center; outline:none;
+    transition:border-color .2s;
+  }
+  .auth-input:focus{border-color:var(--amber)}
+  .auth-error{font-size:11.5px; color:#e38b7a; margin:8px 0 0}
+  .rating-kp{font-size:11px; color:var(--faint); margin:8px 0 0}
+  .rating-scale{
+    display:grid; grid-template-columns:repeat(10,minmax(0,1fr));
+    gap:5px; margin-top:20px;
+  }
+  .rating-scale button{
+    aspect-ratio:1; min-width:0; border:1px solid var(--line-strong); border-radius:4px;
+    background:none; color:var(--ink-2); font:inherit; font-size:13px;
+    cursor:pointer; transition:color .2s, border-color .2s, background .2s;
+  }
+  .rating-scale button:hover{border-color:var(--amber); color:var(--ink)}
+  .rating-scale button.is-on{background:var(--amber); border-color:var(--amber); color:#191208; font-weight:600}
+  .rating-hint{font-size:11.5px; line-height:1.5; color:var(--muted); margin:12px 0 0; min-height:17px}
+  .sync-field{display:block; margin-top:18px; font-size:11px; color:var(--muted)}
+  .sync-field input{
+    width:100%; margin-top:7px; padding:11px 12px; box-sizing:border-box;
+    background:rgba(0,0,0,.25); border:1px solid var(--line-strong); border-radius:5px;
+    color:var(--ink); font:inherit; font-size:12px; outline:none;
+    transition:border-color .2s;
+  }
+  .sync-field input:focus{border-color:var(--amber)}
+  .sync-status{font-size:11.5px; line-height:1.5; color:var(--amber-soft); margin:12px 0 0; min-height:17px}
+  .sync-note{font-size:10.5px; line-height:1.65; color:var(--faint); margin:16px 0 0}
+  .sync-note code{font-family:ui-monospace,Consolas,monospace; font-size:10px; color:var(--ink-2)}
+  .sync-note a{color:var(--amber-soft); text-decoration:none; border-bottom:1px solid rgba(216,164,92,.35)}
+  .toast{
+    position:fixed; left:50%; bottom:26px; z-index:200;
+    transform:translate(-50%,12px); opacity:0; pointer-events:none;
+    max-width:calc(100% - 32px); padding:11px 16px;
+    background:#121419; border:1px solid rgba(216,164,92,.4); border-radius:6px;
+    color:var(--ink); font-size:12px; line-height:1.4; text-align:center;
+    box-shadow:0 18px 50px -20px #000;
+    transition:opacity .25s, transform .25s;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .sync-state{
+    font-size:9px; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--faint); margin-left:4px;
+  }
+  .sync-state.is-on{color:var(--amber)}
+
   /* ── responsive ───────────────────────────────────────── */
   @media (max-width:1180px){
     .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -441,6 +558,7 @@
     .wrap{width:calc(100% - 48px)}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 18px}
     .toolbar{flex-wrap:wrap; gap:14px 18px; position:static}
+    .filters{flex:1 1 auto; min-width:0}
     .filter{padding:8px 9px; font-size:12px}
     .search{order:3; flex:1 1 100%; max-width:none; margin-left:0}
     .sort{margin-left:auto}
@@ -450,6 +568,12 @@
     .sheet{grid-template-columns:1fr; max-height:92vh}
     .sheet-poster{height:280px; max-height:280px; min-height:0}
     .sheet-body{padding:26px 24px 28px}
+    .card-foot{padding:10px 12px; min-height:44px}
+    .watch-btn{font-size:10px; padding:6px 8px}
+    .my-score{font-size:9px}
+    .my-score b{font-size:15px}
+    .dialog{padding:28px 24px 24px}
+    .dialog h2{font-size:clamp(28px,7vw,34px)}
   }
   @media (max-width:620px){
     .topbar .wrap{height:66px}
@@ -574,6 +698,7 @@
           <button class="filter" type="button" data-filter="series" aria-pressed="false">Сериалы</button>
           <button class="filter" type="button" data-filter="cartoon" aria-pressed="false">Мультфильмы</button>
           <button class="filter" type="button" data-filter="anime" aria-pressed="false">Аниме</button>
+          <button class="filter" type="button" data-filter="watched" aria-pressed="false">Просмотрено <span class="filter-count" id="watchedCount">0</span></button>
         </div>
         <label class="search">
           <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.1"/><path d="M9.2 9.2L13 13" stroke="currentColor" stroke-width="1.1"/></svg>
@@ -620,6 +745,7 @@
         <a href="https://www.youtube.com/playlist?list=LL" target="_blank" rel="noopener">YouTube: Понравившиеся ↗</a>
         <a href="https://www.youtube.com/playlist?list=PL5dOdn4mOaOC5MPMEw00aHKzkWi1trygw" target="_blank" rel="noopener">YouTube: Да ↗</a>
         <a href="https://www.youtube.com/playlist?list=WL" target="_blank" rel="noopener">YouTube: Смотреть позже ↗</a>
+        <a href="#" id="syncOpen">Синхронизация <span class="sync-state" id="syncState">локально</span></a>
         <a href="#collection">Вернуться к коллекции ↑</a>
       </div>
     </div>
@@ -646,6 +772,7 @@
       <p class="sheet-desc" id="mDesc"></p>
       <dl class="credits" id="mCredits"></dl>
       <div class="sheet-actions">
+        <button class="btn secondary" type="button" id="mWatch">Просмотрено</button>
         <a class="btn" id="mLink" href="#" target="_blank" rel="noopener">
           Открыть на Кинопоиске
           <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.1"/></svg>
@@ -656,6 +783,68 @@
   </div>
 </div>
 
+<div class="modal" id="authModal" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="close" type="button" data-close aria-label="Закрыть">
+      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <p class="eyebrow">Закрытый раздел</p>
+    <h2 id="authTitle">Введите код</h2>
+    <p class="dialog-sub">Код открывает «Просмотрено» и личные оценки. Он спрашивается один раз за сессию.</p>
+    <input class="auth-input" id="authInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Код доступа">
+    <p class="auth-error" id="authError" hidden>Неверный код. Попробуй ещё раз.</p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="authOk">Войти</button>
+      <button class="link-btn" type="button" id="authCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="watchModal" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <button class="close" type="button" data-close aria-label="Закрыть">
+      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <p class="eyebrow">Личная оценка</p>
+    <h2 id="wTitle"></h2>
+    <p class="sheet-orig" id="wOrig"></p>
+    <p class="rating-kp" id="wKp"></p>
+    <div class="rating-scale" id="wScale" role="group" aria-label="Оценка от 1 до 10"></div>
+    <p class="rating-hint" id="wHint"></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="wSave" disabled>Сохранить</button>
+      <button class="link-btn" type="button" id="wRemove" hidden>Убрать из просмотренных</button>
+      <button class="link-btn" type="button" id="wCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="syncModal" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <button class="close" type="button" data-close aria-label="Закрыть">
+      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <p class="eyebrow">Синхронизация</p>
+    <h2 id="syncTitle">GitHub</h2>
+    <p class="dialog-sub">Чтобы «Просмотрено» и оценки были на всех устройствах, добавь токен GitHub с доступом к репозиторию <b>movies</b> (Contents: Read and write). Токен хранится только в этом браузере.</p>
+    <label class="sync-field">Токен GitHub
+      <input id="syncToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    </label>
+    <p class="sync-status" id="syncStatus"></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="syncSave">Сохранить токен</button>
+      <button class="link-btn" type="button" id="syncClear">Удалить токен</button>
+      <button class="link-btn" type="button" id="syncCancel">Закрыть</button>
+    </div>
+    <p class="sync-note">Создать fine-grained token: <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens ↗</a>. Нужен доступ только к репозиторию <code>movies</code> и право <code>Contents: Read and write</code>. Файл <code>data/watched.json</code> публичный, как и сам сайт; код 1212 — простая защита от случайных изменений, а не полноценный пароль.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 const DATA = [{"id":"7518867","kind":"film","type":"Movie","title":"Настройщик","original":"Tuner","year":"2025","genres":["драма","мелодрама","криминал","музыка"],"rating":7.074,"votes":13547,"desc":"Нью-Йорк. Жизнь Ники — страдающего гиперакузией талантливого настройщика фортепиано — переворачивается с ног на голову, когда он обнаруживает, что его навыки и тонкий слух настройки можно применять для взлома сейфов. Когда его пожилой наставник и партнёр Гарри попадает в больницу, парень решает присоединиться к банде грабителей, чтобы помочь оплатить счета за лечение.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/a1b23635-40fe-406b-8e54-a7104d654820/600x900","url":"https://www.kinopoisk.ru/film/7518867/","country":["Канада","США"],"director":["Дэниэл Роэр"],"cast":["Лео Вудалл","Гавана Роуз Лю","Дастин Хоффман","Лиор Раз"],"duration":107,"note":"","posterFile":"posters/7518867.webp","shortDesc":"Нью-Йорк. Жизнь Ники — страдающего гиперакузией талантливого настройщика фортепиано — переворачивается с ног на…"},{"id":"683688","kind":"film","type":"Movie","title":"Неправильные копы","original":"Wrong Cops","year":"2013","genres":["комедия","криминал"],"rating":6.062,"votes":25598,"desc":"Дюк — продажный коп-меломан, в общем-то, фиговый полицейский. Торгует легкими наркотиками и пугает жителей Лос-Анджелеса. Среди его коллег в участке — сексуально озабоченный офицер, блондинка-шантажистка, семьянин с сомнительным прошлым и одноглазый маргинал, мечтающий о карьере техно-музыканта. Налаженная коррупционная система дает сбой, когда случайная жертва Дюка, подстреленный и помещённый в багажник сосед,  вдруг приходит в себя.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/18f8678b-045b-4849-939b-7e51454b64f5/600x900","url":"https://www.kinopoisk.ru/film/683688/","country":["Франция","Россия"],"director":["Кантен Дюпьё"],"cast":["Марк Бёрнэм","Эрик Жюдор","Агнес Брукнер","Курт Фуллер"],"duration":83,"note":"","posterFile":"posters/683688.webp","shortDesc":"Дюк — продажный коп-меломан, в общем-то, фиговый полицейский."},{"id":"628328","kind":"film","type":"Movie","title":"Ведьмин лес","original":"Wildwood","year":"2026","genres":["мультфильм","фэнтези","приключения"],"rating":8.178,"votes":793,"desc":"Издавна мир людей и земли сказочных существ разделяли дремучие леса. Пробраться через них не удавалось никому. Но сейчас обычная девчонка Прю просто обязана это сделать — ведь её младшего брата унесла прилетевшая из волшебной страны стая ворон. Ей придётся не только пройти опасными тропами и повстречаться с невиданными созданиями, но и сразиться с могучими силами зла. Вскоре Прю поймёт, что от её решений и поступков зависит не только счастье её семьи, но и судьба всего света.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/d8396458-2b95-4749-b82b-fd0ca5c963c5/600x900","url":"https://www.kinopoisk.ru/film/628328/","country":["США","Великобритания","Канада"],"director":["Трэвис Найт"],"cast":["Кэри Маллиган","Танту Кардинал","Марк Ивэн Джексон","Ричард Э. Грант"],"duration":130,"note":"В рилсе — «Вайлвуд»","posterFile":"posters/628328.webp","shortDesc":"Издавна мир людей и земли сказочных существ разделяли дремучие леса. Пробраться через них не удавалось никому."},{"id":"8869524","kind":"film","type":"Movie","title":"Лес. Хранитель жизни","original":"","year":"2025","genres":["документальный"],"rating":8.665,"votes":1256,"desc":"Рассказ о первозданных лесах — мире тонких взаимосвязей, которые формировались тысячи лет. Здесь растут кедры, ели, пихты, а на европейском континенте массивы таких лесов сохранились только на севере России.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10953618/3c86f5a3-06c5-4e8f-8588-180895cca844/600x900","url":"https://www.kinopoisk.ru/film/8869524/","country":["Россия"],"director":["Владислав Гришин","Ирина Шапман"],"cast":["Наталья Терешкова"],"duration":70,"note":"","posterFile":"posters/8869524.webp","shortDesc":"Рассказ о первозданных лесах — мире тонких взаимосвязей, которые формировались тысячи лет."},{"id":"7378605","kind":"film","type":"Movie","title":"Обитель зла","original":"Resident Evil","year":"2026","genres":["ужасы","боевик","комедия"],"rating":7.204,"votes":104927,"desc":"Медицинский курьер закончил смену и уже собирался домой к своей девушке, как вдруг подворачивается ещё один срочный заказ с двойной оплатой. Он везёт посылку в соседний Раккун-Сити и на лесной заснеженной дороге сбивает внезапно выскочившую под колёса женщину. Так начинается самая жуткая ночь в жизни парня, в течение которой ему предстоит столкнуться с немыслимыми ужасами.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10809116/3fd06fd1-3942-451a-8ec7-e52d8e88ed3d/600x900","url":"https://www.kinopoisk.ru/film/7378605/","country":["США","Германия","Франция"],"director":["Зак Креггер"],"cast":["Остин Абрамс","Зак Черри","Кали Реис","Пол Уолтер Хаузер"],"duration":94,"note":"","posterFile":"posters/7378605.webp","shortDesc":"Медицинский курьер закончил смену и уже собирался домой к своей девушке, как вдруг подворачивается ещё один срочный…"},{"id":"260162","kind":"film","type":"Movie","title":"Далласский клуб покупателей","original":"Dallas Buyers Club","year":"2013","genres":["драма","биография"],"rating":7.951,"votes":622446,"desc":"Реальная история Рона Вудруфа, техасского электрика, у которого в 1985 году обнаружили СПИД. Врачи отвели ему всего 30 дней, но он не пожелал смириться со смертным приговором и сумел продлить свою жизнь, принимая нетрадиционные лекарства, а затем наладил подпольный бизнес по продаже их другим больным.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/b2995873-7228-41fa-863f-a5cb2e7c85a4/600x900","url":"https://www.kinopoisk.ru/film/260162/","country":["США"],"director":["Жан-Марк Валле"],"cast":["Мэттью Макконахи","Дженнифер Гарнер","Джаред Лето","Денис О’Хэр"],"duration":118,"note":"","posterFile":"posters/260162.webp","shortDesc":"Реальная история Рона Вудруфа, техасского электрика, у которого в 1985 году обнаружили СПИД."},{"id":"6581561","kind":"film","type":"Movie","title":"Опасные отношения","original":"Over Your Dead Body","year":"2025","genres":["боевик","триллер","комедия"],"rating":6.556,"votes":60160,"desc":"Семейная пара приезжает на уикенд в коттедж у живописного озера, чтобы наладить натянутые отношения. Но планы портят непрошеные и очень опасные гости, которые проникают в их дом. Чтобы выжить, ребятам придется не просто найти общий язык, но и впервые по-настоящему узнать друг друга.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/16490236/c451805d-0d5f-4653-b3d0-8332b749df57/600x900","url":"https://www.kinopoisk.ru/film/6581561/","country":["США"],"director":["Йорма Такконе"],"cast":["Джейсон Сигел","Самара Уивинг","Тимоти Олифант","Джульетт Льюис"],"duration":105,"note":"","posterFile":"posters/6581561.webp","shortDesc":"Семейная пара приезжает на уикенд в коттедж у живописного озера, чтобы наладить натянутые отношения."},{"id":"655435","kind":"film","type":"Movie","title":"Вне/себя","original":"Self/less","year":"2015","genres":["фантастика","триллер","боевик"],"rating":7.063,"votes":299145,"desc":"Ученый находит способ победить смерть с помощью имплантации своего сознания в молодое тело, созданное методом генной инженерии. Операция эта дорогостоящая и проводится нелегально, поэтому доступна лишь ограниченному кругу лиц. Умирающий пожилой бизнесмен решается на нее и получает возможность прожить еще одну жизнь. Однако, когда ему приоткрывается тайна происхождения нового тела, за ним начинает охоту секретная организация, которая не остановится ни перед чем, чтобы защитить свои интересы.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/aa507f71-5c38-4667-a67b-589a5937d552/600x900","url":"https://www.kinopoisk.ru/film/655435/","country":["США"],"director":["Тарсем Сингх"],"cast":["Райан Рейнольдс","Бен Кингсли","Натали Мартинес","Мэттью Гуд"],"duration":112,"note":"","posterFile":"posters/655435.webp","shortDesc":"Ученый находит способ победить смерть с помощью имплантации своего сознания в молодое тело, созданное методом генной…"},{"id":"493992","kind":"film","type":"Movie","title":"Эта дурацкая любовь","original":"Crazy, Stupid, Love.","year":"2011","genres":["мелодрама","комедия"],"rating":7.59,"votes":194670,"desc":"У Кола Уивера, пуританских взглядов семьянина, не жизнь, а мечта — хорошая работа, прекрасный дом, замечательные дети и брак со школьной возлюбленной. Но когда Кол узнает, что его жена Эмили изменила ему и хочет развода, его «идеальная» жизнь летит под откос. Проводя все свое свободное время в баре в дурном расположении духа, несчастный Кол внезапно становится протеже обаятельного молодого ловеласа Джейкоба Палмера. Пытаясь помочь Колу забыть жену и начать новую жизнь, Джейкоб открывает ему глаза на многочисленные возможности, открывающиеся перед ним: кокетливые женщины, крепкие напитки и чувство стиля, которое нельзя найти в дешевой парикмахерской или магазине распродаж.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/86479ca6-12d6-449c-bf36-50ef5240b121/600x900","url":"https://www.kinopoisk.ru/film/493992/","country":["США"],"director":["Гленн Фикарра","Джон Рекуа"],"cast":["Стив Карелл","Райан Гослинг","Джулианна Мур","Эмма Стоун"],"duration":118,"note":"","posterFile":"posters/493992.webp","shortDesc":"У Кола Уивера, пуританских взглядов семьянина, не жизнь, а мечта — хорошая работа, прекрасный дом, замечательные дети…"},{"id":"8958690","kind":"film","type":"Movie","title":"Кит: Во тьме глубин","original":"Whalefall","year":"2026","genres":["триллер","драма"],"rating":6.25,"votes":2844,"desc":"Калифорния. Молодой аквалангист Джей Гардинер погружается в океан в поисках останков своего отца. Парень оказывается не в том месте, не в то время, и его утягивает за собой гигантский кальмар, которого проглатывает кашалот. Теперь у Джея есть час, чтобы выбраться из кита, пока у него не закончился запас кислорода.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10768063/c6c9d912-ba47-4414-a605-81c29b85abf9/600x900","url":"https://www.kinopoisk.ru/film/8958690/","country":["Новая Зеландия","США","Канада"],"director":["Брайан Даффилд"],"cast":["Остин Абрамс","Джош Бролин","Элизабет Шу","Джон Ортис"],"duration":106,"note":"","posterFile":"posters/8958690.webp","shortDesc":"Калифорния. Молодой аквалангист Джей Гардинер погружается в океан в поисках останков своего отца."},{"id":"726838","kind":"film","type":"Movie","title":"Кролик Джоджо","original":"Jojo Rabbit","year":"2019","genres":["комедия","военный","история","драма"],"rating":7.946,"votes":167840,"desc":"Гитлеровская Германия. У немного стеснительного 10-летнего Йоханнеса Бетслера, члена Гитлерюгенда и большого поклонника официального курса, есть лучший друг — воображаемый Адольф Гитлер. Хоть мальчик сам ещё никак не научится завязывать шнурки, он отправляется на выходные в военно-патриотический лагерь, где, не решившись убить кролика, получает прозвище Кролик Джоджо. А после, пытаясь доказать окружающим свою смелость, парень случайно подрывается на гранате. Но вскоре у Джоджо появится более веская причина для волнения, чем собственные шрамы, — он выясняет, что мама прячет в доме еврейскую девушку.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/8c94371f-4132-49c3-ad1c-4d2ae9687026/600x900","url":"https://www.kinopoisk.ru/film/726838/","country":["Чехия","Новая Зеландия","США","Германия"],"director":["Тайка Вайтити"],"cast":["Роман Гриффин Дэвис","Томасин Маккензи","Скарлетт Йоханссон","Тайка Вайтити"],"duration":108,"note":"","posterFile":"posters/726838.webp","shortDesc":"Гитлеровская Германия. У немного стеснительного 10-летнего Йоханнеса Бетслера, члена Гитлерюгенда и большого…"},{"id":"10465870","kind":"film","type":"Movie","title":"Придурки","original":"Idiots","year":"2026","genres":["комедия","криминал"],"rating":5.509,"votes":3340,"desc":"Марк и Дэвис должны доставить Шеридана в больницу, но он сбегает, втягивая их в хаос преступлений и безумия. В итоге они понимают: главное — не цель, а те, кого встречаешь на пути.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10809116/a619854b-5c0d-4dea-a7af-173a6578df32/600x900","url":"https://www.kinopoisk.ru/film/10465870/","country":["США"],"director":["Мэйкон Блэр"],"cast":["Дэйв Франко","О’Ши Джексон мл.","Мэйсон Темз","Киллер Майк"],"duration":100,"note":"","posterFile":"posters/10465870.webp","shortDesc":"Марк и Дэвис должны доставить Шеридана в больницу, но он сбегает, втягивая их в хаос преступлений и безумия."},{"id":"1173444","kind":"film","type":"Movie","title":"Того","original":"Togo","year":"2019","genres":["драма","приключения","семейный","биография","история"],"rating":8.026,"votes":142688,"desc":"Пёс Того в 1925 году помог предотвратить эпидемию дифтерии в городе Ном, Аляска. В упряжке с другими ездовыми собаками Того, несмотря на страшные погодные условия, смог доставить в город посылку с антитоксином, остановившим распространение болезни.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/655d9ab4-a2ae-46fb-9857-3a06ceda81d5/600x900","url":"https://www.kinopoisk.ru/film/1173444/","country":["США","Великобритания","Индия","Китай","Канада"],"director":["Эриксон Кор"],"cast":["Уиллем Дефо","Джулианна Николсон","Кристофер Хейердал","Ричард Дормер"],"duration":113,"note":"","posterFile":"posters/1173444.webp","shortDesc":"Пёс Того в 1925 году помог предотвратить эпидемию дифтерии в городе Ном, Аляска."},{"id":"6712328","kind":"film","type":"Movie","title":"Клэйфейс","original":"Clayface","year":"2026","genres":["фантастика","боевик"],"rating":7.315,"votes":10497,"desc":"После травмы, обезобразившей его лицо, молодой актёр Мэтт Хейген соглашается пройти особое лечение. Однако научный эксперимент не даёт тех результатов, на которые рассчитывал Мэтт, и в результате его тело и кожа становятся гибкими и податливыми, как глина. Потерявший чувство личности и человечности актёр превращается в движимого жаждой мести монстра.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/f49d42da-8401-47e2-8155-f15021fd74f3/600x900","url":"https://www.kinopoisk.ru/film/6712328/","country":["Великобритания","США"],"director":["Джеймс Уоткинс"],"cast":["Том Рис Харрис","Наоми Тодд","Давид Денсик","Макс Мингелла"],"duration":108,"note":"Он же «Глиноликий»","posterFile":"posters/6712328.webp","shortDesc":"После травмы, обезобразившей его лицо, молодой актёр Мэтт Хейген соглашается пройти особое лечение."},{"id":"1291214","kind":"film","type":"Movie","title":"Иччи","original":"","year":"2020","genres":["ужасы","триллер"],"rating":6.169,"votes":26001,"desc":"Нелюдимый парень Айсен живёт с пожилыми родителями в глухих якутских лесах и не собирается перебираться к цивилизации. Однажды из города внезапно приезжает старший брат Тимир с женой Лизой и маленьким сыном и просит отца продать дом, чтобы расплатиться долгами. Отец не горит желанием расставаться с жильём, отношения между Тимиром и Лизой накаляются, и Айсену не нравится, как брат обращается с женой. Несколько раз повздорив, семейство укладывается спать, но ночью начинают происходить странные и пугающие вещи.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/e5809a1c-be26-4940-9777-371288d9f8a4/600x900","url":"https://www.kinopoisk.ru/film/1291214/","country":["Россия"],"director":["Костас Марсаан"],"cast":["Борислав Степанов","Марина Васильева","Илья Яковлев","Матрёна Корнилова"],"duration":87,"note":"","posterFile":"posters/1291214.webp","shortDesc":"Нелюдимый парень Айсен живёт с пожилыми родителями в глухих якутских лесах и не собирается перебираться к…"},{"id":"464475","kind":"film","type":"Movie","title":"Франкенштейн","original":"Frankenstein","year":"2025","genres":["фантастика","драма"],"rating":7.371,"votes":106447,"desc":"1857 год. Команда застрявшего в северных льдах датского корабля спасает раненого мужчину от похожего на человека чудовища, которое невозможно убить. Тот рассказывает капитану свою историю: его зовут Виктор Франкенштейн, он сын знаменитого врача, и с самого детства вынашивал идею оживить мёртвую плоть. У него появилась возможность проводить в этой сфере всевозможные эксперименты, когда дядя невесты младшего брата Виктора предложил ему неограниченное финансирование.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/da49a3a4-3fc0-4a8a-8e4d-47b9d75e8f4f/600x900","url":"https://www.kinopoisk.ru/film/464475/","country":["США","Мексика"],"director":["Гильермо дель Торо"],"cast":["Оскар Айзек","Джейкоб Элорди","Миа Гот","Феликс Каммерер"],"duration":150,"note":"","posterFile":"posters/464475.webp","shortDesc":"1857 год. Команда застрявшего в северных льдах датского корабля спасает раненого мужчину от похожего на человека…"},{"id":"7054211","kind":"film","type":"Movie","title":"Вервульф","original":"Werwulf","year":"2026","genres":["ужасы"],"rating":null,"votes":0,"desc":"Британия, XIII век. Загадочное существо нападает на жителей деревень. Пока количество смертей растёт, суеверия и мифы становятся всё более реальными.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10809116/ca754dec-1f41-4eee-b881-457311bce3a8/600x900","url":"https://www.kinopoisk.ru/film/7054211/","country":["Великобритания","США"],"director":["Роберт Эггерс"],"cast":["Джек Моррис","Уиллем Дефо","Аарон Тейлор-Джонсон","Ральф Айнесон"],"duration":null,"note":"В российском прокате — «Оборотень»","posterFile":"posters/7054211.webp","shortDesc":"Британия, XIII век. Загадочное существо нападает на жителей деревень."},{"id":"9834156","kind":"film","type":"Movie","title":"Скрудж","original":"Ebenezer","year":"2026","genres":["фэнтези","драма","комедия"],"rating":7.772,"votes":4474,"desc":"Эбенезер Скрудж сталкивается с видениями своего прошлого, настоящего и будущего, стремясь обрести шанс на искупление.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10768063/ae88c554-59a1-4c5e-bd7f-a36c87f0bf34/600x900","url":"https://www.kinopoisk.ru/film/9834156/","country":["Великобритания","США"],"director":["Тай Уэст"],"cast":["Джонни Депп","Руперт Гринт","Иэн Маккеллен","Андреа Райзборо"],"duration":116,"note":"","posterFile":"posters/9834156.webp","shortDesc":"Эбенезер Скрудж сталкивается с видениями своего прошлого, настоящего и будущего, стремясь обрести шанс на искупление."},{"id":"6750358","kind":"film","type":"Movie","title":"Человек с мешком","original":"The Man with the Bag","year":"2026","genres":["фэнтези","боевик","комедия","семейный"],"rating":null,"votes":0,"desc":"Когда волшебный мешок Санты крадут, он обращается к своему списку непослушных детей и ищет бывшего вора Вэнса, чтобы тот помог ему вернуть мешок.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/cb4bf7b3-6d03-49d7-96df-c67dcfb65d2e/600x900","url":"https://www.kinopoisk.ru/film/6750358/","country":["США"],"director":["Адам Шенкман"],"cast":["Алан Ричсон","Арнольд Шварценеггер","Аквафина","Джейн Краковски"],"duration":null,"note":"","posterFile":"posters/6750358.webp","shortDesc":"Когда волшебный мешок Санты крадут, он обращается к своему списку непослушных детей и ищет бывшего вора Вэнса, чтобы…"},{"id":"5782342","kind":"film","type":"Movie","title":"Angry Birds 3","original":"The Angry Birds Movie 3","year":"2026","genres":["мультфильм","комедия","приключения","семейный","фэнтези"],"rating":null,"votes":0,"desc":"Ред сталкивается с самым сложным испытанием в своей жизни — отцовством. Вместе с Сильвер они воспитывают троих детей: творческую и независимую Джун, любителя приключений Глайдера и недавно вылупившегося Олли.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10835644/f3e56db0-9383-43da-8957-e9e780783888/600x900","url":"https://www.kinopoisk.ru/film/5782342/","country":["США"],"director":["Джон Райс"],"cast":["Кеке Палмер","Эмма Майерс","Джейсон Судейкис","Лили Джеймс"],"duration":null,"note":"","posterFile":"posters/5782342.webp","shortDesc":"Ред сталкивается с самым сложным испытанием в своей жизни — отцовством."},{"id":"6615162","kind":"film","type":"Movie","title":"Джуманджи: Великий побег","original":"Jumanji: Open World","year":"2026","genres":["фэнтези","боевик","комедия","приключения"],"rating":null,"votes":0,"desc":"Персонажи и опасные обитатели виртуальных джунглей игры «Джуманджи» вырываются в реальный мир и оказываются среди обычных людей. Игрокам предстоит объединиться, чтобы остановить происходящее и спасти мир от последствий очередной игры.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/4310ddcb-434b-4856-b64d-8df3e79e629b/600x900","url":"https://www.kinopoisk.ru/film/6615162/","country":["США"],"director":["Джейк Кэздан"],"cast":["Дуэйн Джонсон","Карен Гиллан","Мэдисон Айсмен","Джек Блэк"],"duration":null,"note":"","posterFile":"posters/6615162.webp","shortDesc":"Персонажи и опасные обитатели виртуальных джунглей игры «Джуманджи» вырываются в реальный мир и оказываются среди…"},{"id":"1209476","kind":"film","type":"Movie","title":"Легенда о Зелёном Рыцаре","original":"The Green Knight","year":"2020","genres":["фэнтези","приключения","драма"],"rating":6.195,"votes":191195,"desc":"Король празднует Рождество в замке в окружении двора и верных рыцарей, куда вдруг заявляется загадочный Зелёный Рыцарь и предлагает принять его вызов. Любой из присутствующих может нанести ему удар, но через год и один день он должен будет встретиться с Зелёным Рыцарем в зелёной часовне в девяти днях пути на север и принять удар в ответ. Молодой сэр Гавейн, племянник и единственный наследник короля, вызывается на поединок и отрубает странному гостю голову. Но тот, приставив голову на место, напоминает об уговоре и удаляется. Год спустя верный данному слову сэр Гавейн отправляется навстречу судьбе в полное опасностей путешествие.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/cd5bce8d-6d8d-4191-a7bc-adcab4a9ef15/600x900","url":"https://www.kinopoisk.ru/film/1209476/","country":["США","Канада","Ирландия"],"director":["Дэвид Лоури"],"cast":["Дев Патель","Алисия Викандер","Джоэл Эдгертон","Сарита Чоудри"],"duration":130,"note":"","posterFile":"posters/1209476.webp","shortDesc":"Король празднует Рождество в замке в окружении двора и верных рыцарей, куда вдруг заявляется загадочный Зелёный…"},{"id":"6382694","kind":"film","type":"Movie","title":"Как ограбить банк","original":"4 Kids Walk Into a Bank","year":"2026","genres":["комедия","детектив"],"rating":null,"votes":0,"desc":"После потери матери Пейдж воспитывает дедушка. Ради неё он пытается изменить свою жизнь, но бывшие сообщники вынуждают его принять участие в последнем деле. Узнав, что её любимый дед рискует вернуться в криминальный мир, Пейдж решает ограбить банк с друзьями.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/259e3815-b04d-4838-b009-201744e294a2/600x900","url":"https://www.kinopoisk.ru/film/6382694/","country":["США"],"director":["Фрэнки Шоу"],"cast":["Лиам Нисон","Талия Райдер","Джек Дилан Грейзер","Уитни Пик"],"duration":100,"note":"","posterFile":"posters/6382694.webp","shortDesc":"После потери матери Пейдж воспитывает дедушка. Ради неё он пытается изменить свою жизнь, но бывшие сообщники…"},{"id":"10623018","kind":"film","type":"Movie","title":"Девять жизней кота Нерона","original":"Gatto","year":"2027","genres":["мультфильм","комедия","криминал","приключения","семейный"],"rating":null,"votes":0,"desc":"Нерон, чёрный кот из Венеции, начинает сомневаться, правильно ли он проживает свои девять жизней. Погрязнув в долгах перед местным кошачьим криминальным авторитетом, Нерон оказывается в затруднительном положении и неожиданно завязывает дружбу, которая может помочь ему найти смысл жизни.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/068bdb4b-fa6b-4e60-ac2b-d90af2faca73/600x900","url":"https://www.kinopoisk.ru/film/10623018/","country":["США"],"director":["Энрико Касароса"],"cast":["Марк Руффало","Лоренс Фишбёрн","Джесси Эндрюс","Bianca Babasa"],"duration":98,"note":"","posterFile":"posters/10623018.webp","shortDesc":"Нерон, чёрный кот из Венеции, начинает сомневаться, правильно ли он проживает свои девять жизней."},{"id":"944098","kind":"film","type":"Movie","title":"Три билборда на границе Эббинга, Миссури","original":"Three Billboards Outside Ebbing, Missouri","year":"2017","genres":["драма","криминал"],"rating":8.135,"votes":482931,"desc":"Спустя несколько месяцев после убийства дочери Милдред Хейс преступники так и не найдены. Отчаявшаяся женщина решается на смелый шаг - арендует на въезде в город три билборда и оставляет на них послание главе полиции Уильяму Уиллоуби. Когда в ситуацию оказывается втянут ещё и заместитель шерифа Диксон, инфантильный маменькин сынок со склонностью к насилию, борьба между Милдред и властями города только усугубляется.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/9a78d4ef-5b3b-49e5-9390-735167d01fdf/600x900","url":"https://www.kinopoisk.ru/film/944098/","country":["Великобритания","США"],"director":["Мартин Макдона"],"cast":["Фрэнсис Макдорманд","Сэм Рокуэлл","Вуди Харрельсон","Лукас Хеджес"],"duration":115,"note":"","posterFile":"posters/944098.webp","shortDesc":"Спустя несколько месяцев после убийства дочери Милдред Хейс преступники так и не найдены."},{"id":"489695","kind":"film","type":"Movie","title":"Мальчик","original":"Boy","year":"2010","genres":["драма","комедия"],"rating":7.268,"votes":5290,"desc":"Главный герой — одиннадцатилетний мальчик, которого все так и называют — Мальчик. После смерти матери он живёт с бабушкой, братом Рокки и кучей младших племянников и племянниц. Однажды, когда бабушка была в отъезде, неожиданно объявляется отец мальчиков, сопровождаемый парой дружков. Однако первоначальное восхищение Мальчика отцом постепенно сменяется глубоким разочарованием.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/bd0e9bb6-eb37-4f88-b8d4-25ed23f42f4d/600x900","url":"https://www.kinopoisk.ru/film/489695/","country":["Новая Зеландия"],"director":["Тайка Вайтити"],"cast":["Джеймс Роллестон","Те Ахо Ахо Эктоун-Уиту","Тайка Вайтити","Моранги Тихоре"],"duration":87,"note":"","posterFile":"posters/489695.webp","shortDesc":"Главный герой — одиннадцатилетний мальчик, которого все так и называют — Мальчик."},{"id":"7400696","kind":"film","type":"Movie","title":"Прайм-тайм","original":"Primetime","year":"2026","genres":["драма","биография","криминал"],"rating":6.295,"votes":10330,"desc":"2006 год. Журналист и телеведущий Крис Хэнсен работает на NBC. Он запускает новое необычное шоу «Поймать хищника», в котором разоблачает педофилов, используя актёров в качестве приманки. Программа пользуется большим успехом, и глава канала ставит передачу в прайм-тайм. Однако в жизни самого Криса назревают серьёзные проблемы.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/16490236/04c9e583-183e-457d-b22c-515aa7e8e1eb/600x900","url":"https://www.kinopoisk.ru/film/7400696/","country":["США"],"director":["Лэнс Оппенгейм"],"cast":["Роберт Паттинсон","Мерритт Уивер","Скайлер Гизондо","Мэттью Мэер"],"duration":109,"note":"","posterFile":"posters/7400696.webp","shortDesc":"2006 год. Журналист и телеведущий Крис Хэнсен работает на NBC."},{"id":"1356648","kind":"film","type":"Movie","title":"Пойманы в сети","original":"V síti","year":"2020","genres":["документальный","криминал"],"rating":null,"votes":0,"desc":"Чешский документальный эксперимент: три взрослые актрисы создают профили 12-летних девочек и в течение десяти дней ведут переписку с мужчинами, которые ищут близости с детьми. Фильм показывает, как легко интернет стирает границу между фантазией и преступлением.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/c151e537-082d-435b-92c9-cd3289c9d662/600x900","url":"https://www.kinopoisk.ru/film/1356648/","country":["Чехия","Словакия"],"director":["Барбора Халупова","Вит Клусак"],"cast":["Sabina Dlouhá","Anezka Pithartová","Tereza Tezká"],"duration":100,"note":"","posterFile":"posters/1356648.webp","shortDesc":"Чешский документальный эксперимент: три взрослые актрисы создают профили 12-летних девочек и в течение десяти дней…"},{"id":"850097","kind":"film","type":"Movie","title":"Remain Calm","original":"","year":"2014","genres":["короткометражка","драма","комедия"],"rating":null,"votes":0,"desc":"Короткометражная драмеди о мужчине, который изо всех сил пытается сохранить спокойствие в самый неподходящий момент. История, которая держится на одной сцене и неожиданной развязке.","poster":"","url":"https://www.kinopoisk.ru/film/850097/","country":["Канада"],"director":["Adam Reider"],"cast":["Молли МакГайверн","Otto Szabo"],"duration":12,"note":"Короткий метр с YouTube","shortDesc":"Короткометражная драмеди о мужчине, который изо всех сил пытается сохранить спокойствие в самый неподходящий момент."},{"id":"4541515","kind":"series","type":"TVSeries","title":"Укрытие","original":"Silo","year":"2023","genres":["фантастика","драма","триллер"],"rating":7.718,"votes":255357,"desc":"В недалёком будущем выжившие 10 тысяч человек живут в огромном бункере глубиной в 144 этажа. Люди верят, что мир мёртв, воздух снаружи отравлен и выходить на поверхность смертельно опасно. Всю информацию они получают с помощью огромных экранов, на которые транслируются изображения с внешних камер. День за днём глядя на безжизненный серый пейзаж, обитатели безропотно подчиняются устоявшимся правилам, главное из которых — никогда не выходить из бункера.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/d836e442-f2be-47e5-8a39-16e0308db215/600x900","url":"https://www.kinopoisk.ru/series/4541515/","country":["США"],"director":["Берт","Майкл Диннер"],"cast":["Шэйн МакРей","Ребекка Фергюсон","Коммон","Тим Роббинс"],"duration":null,"note":"","posterFile":"posters/4541515.webp","shortDesc":"В недалёком будущем выжившие 10 тысяч человек живут в огромном бункере глубиной в 144 этажа."},{"id":"1007426","kind":"series","type":"TVSeries","title":"Рассказ служанки","original":"The Handmaid's Tale","year":"2017","genres":["фантастика","триллер","драма"],"rating":7.89,"votes":278204,"desc":"Действие разворачивается в будущем, в республике Гилеад, где у власти стоят военные. В стране жестокие порядки и нравы, уважением в обществе пользуются только офицеры и их жёны. Помимо тоталитарного устройства общества, в мире будущего есть серьёзная проблема — бесплодие. Лишь каждая сотая женщина способна к воспроизведению потомства. Чтобы продолжить офицерский род, семьи берут в дом служанку - суррогатную мать из числа простых женщин, способных к деторождению. Исполнив  долг, служанка должна расстаться со своим ребёнком и перейти на службу к новым хозяевам.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/2288d57c-dedf-4adb-929c-d6fbb624777f/600x900","url":"https://www.kinopoisk.ru/series/1007426/","country":["США"],"director":["Майк Баркер","Элизабет Мосс"],"cast":["Элизабет Мосс","Ивонн Страховски","Энн Дауд","Макс Мингелла"],"duration":null,"note":"","posterFile":"posters/1007426.webp","shortDesc":"Действие разворачивается в будущем, в республике Гилеад, где у власти стоят военные."},{"id":"7791628","kind":"series","type":"TVSeries","title":"Идеальная работа","original":"Kkulalba","year":"2026","genres":["ужасы","комедия"],"rating":7.106,"votes":5054,"desc":"Молодой человек по уши в долгах соглашается на сомнительную подработку с необычно высокой оплатой — ему нужно продержаться восьмичасовую смену в непредсказуемых адских условиях.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10809116/61f1a7d8-dbfd-4877-b31d-fcb9e54cbe55/600x900","url":"https://www.kinopoisk.ru/series/7791628/","country":["Корея Южная"],"director":["Ким Да-мин"],"cast":["Ли Джэ-ук","Ко Мин-щи","Ким Мин-ха","Ли Хи-джун"],"duration":null,"note":"На Кинопоиске — «Работа с призрачными перспективами»","posterFile":"posters/7791628.webp","shortDesc":"Молодой человек по уши в долгах соглашается на сомнительную подработку с необычно высокой оплатой — ему нужно…"},{"id":"1007563","kind":"series","type":"TVSeries","title":"Стэн против сил зла","original":"Stan Against Evil","year":"2016","genres":["ужасы","фэнтези","комедия","детектив"],"rating":7.304,"votes":60186,"desc":"Стэнли Миллер давно работает на полицию города Нью-Гэмпшир. Он здесь местный шериф, однако приходится покинуть свой пост после того, как мужчина устраивает огромный скандал прямо во время похорон своей супруги. Кажется, что на место Стэнли трудно будет найти достойного человека. Вскоре шерифом становится женщина Иви Баррет, которая решает расследовать странные убийства, происходящие в городе. Героиня узнает, что за всеми злоключениями стоят настоящие демоны. Одна Иви боится расследовать дело, поэтому обращается за помощью к Стэнли Миллеру, который кое-что уже знает об этих существах. Он знает, как их убивать!","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/ec92b20e-1be3-4f79-ba36-2ca1bdb36585/600x900","url":"https://www.kinopoisk.ru/series/1007563/","country":["США"],"director":["Джек Бишоп","Джастин Ниджм"],"cast":["Джон К. Макгинли","Джанет Вэрни","Дебора Бэйкер мл.","Нат Муни"],"duration":null,"note":"","posterFile":"posters/1007563.webp","shortDesc":"Стэнли Миллер давно работает на полицию города Нью-Гэмпшир."},{"id":"4292836","kind":"series","type":"TVSeries","title":"Проклятие","original":"The Curse","year":"2023","genres":["драма","комедия"],"rating":6.49,"votes":5710,"desc":"Уитни и Эштон Сигелы — молодая супружеская пара, которая продвигает, строит и продаёт инновационные пассивные экодома в городке Эспаньола, штат Нью-Мексико. Они стараются сделать город более привлекательным для притока обеспеченных людей, при этом пытаясь учитывать интересы местного населения и представителей индейских племён, которые живут здесь с незапамятных времён. Здесь же супруги занимаются и производством собственного реалити-шоу о своих экодомах, их будущих владельцах и Эспаньоле. Однажды режиссёр просит Эштона сделать на камеру пожертвование темнокожей девочке, которая торгует газировкой на парковке. Но из-за того, что у него в кармане была лишь стодолларовая купюра, Эштон после съёмки силой забирает у девочки деньги, чтобы разменять и дать ей сумму поменьше. Рассерженная девочка проклинает его, после чего в жизни Эштона и Уитни начинают происходить странные и не особо приятные вещи.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/82ce4372-4bb1-44da-93a5-f581fc96c168/600x900","url":"https://www.kinopoisk.ru/series/4292836/","country":["США"],"director":["Нэйтан Филдер","Дэвид Зеллнер"],"cast":["Эмма Стоун","Нэйтан Филдер","Бенни Сэфди","Хикмах Варсаме"],"duration":null,"note":"","posterFile":"posters/4292836.webp","shortDesc":"Уитни и Эштон Сигелы — молодая супружеская пара, которая продвигает, строит и продаёт инновационные пассивные экодома…"},{"id":"7385223","kind":"series","type":"TVSeries","title":"Бороуз","original":"The Boroughs","year":"2026","genres":["ужасы","фантастика","фэнтези","драма","комедия","детектив","приключения"],"rating":7.1,"votes":15647,"desc":"Жители элитного посёлка для престарелых замечают происходящие вокруг странности и узнают, что некая внеземная сущность крадёт у них немногое оставшееся время. Старикам приходится объединить силы, чтобы противостоять угрозе.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/936ebe9f-74bc-4014-aaa9-2d59bb96094d/600x900","url":"https://www.kinopoisk.ru/series/7385223/","country":["США"],"director":["Августин Фриззелл","Кайл Патрик Альварес"],"cast":["Альфред Молина","Элфри Вудард","Денис О’Хэр","Кларк Питерс"],"duration":null,"note":"","posterFile":"posters/7385223.webp","shortDesc":"Жители элитного посёлка для престарелых замечают происходящие вокруг странности и узнают, что некая внеземная…"},{"id":"1115132","kind":"series","type":"TVSeries","title":"Я знаю, что это правда","original":"I Know This Much Is True","year":"2020","genres":["драма"],"rating":7.554,"votes":10102,"desc":"Близнецы Доминик и Томас в разные моменты своей жизни переживают предательство, любовь, трагедию и кризис среднего возраста.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486362/7d43eafb-3acb-4cb5-a1b6-46e84bb21530/600x900","url":"https://www.kinopoisk.ru/series/1115132/","country":["США"],"director":["Дерек Сиенфрэнс"],"cast":["Марк Руффало","Джон Прокаччино","Роб Хюбель","Гейб Фазио"],"duration":null,"note":"","posterFile":"posters/1115132.webp","shortDesc":"Близнецы Доминик и Томас в разные моменты своей жизни переживают предательство, любовь, трагедию и кризис среднего…"},{"id":"14029326","kind":"series","type":"TVSeries","title":"Глубина","original":"Below","year":"2026","genres":["ужасы","триллер","драма"],"rating":6.265,"votes":11560,"desc":"К берегам отдалённого города Снукс-Арм прибивает странный айсберг, а вместе с ним в местной акватории заводится нечто пугающее. Суровый рыбак Кэлвин Пенни, который спустя много лет всё ещё не может пережить гибель отца в океане, объединяется с морским биологом, чтобы спасти свою семью от неопознанного хищника.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10809116/ba698adf-2fcb-453c-afe4-59f5d5aafefa/600x900","url":"https://www.kinopoisk.ru/series/14029326/","country":["Канада"],"director":["Джейми Чайлдс","Хелен Шейвер"],"cast":["Джош Хартнетт","Маккензи Дэвис","Чарли Хитон","Руби Стоукс"],"duration":null,"note":"","posterFile":"posters/14029326.webp","shortDesc":"К берегам отдалённого города Снукс-Арм прибивает странный айсберг, а вместе с ним в местной акватории заводится нечто…"},{"id":"6065020","kind":"series","type":"TVSeries","title":"Ньютопия","original":"Nyutopia","year":"2025","genres":["ужасы","комедия","боевик","мелодрама"],"rating":6.884,"votes":14509,"desc":"Рядовой Ли Джэ-юн несёт службу в отряде ПВО, дислоцирующемся на крыше каннамской высотки. Хотя они с напарником самые старшие и неуклюжие среди призывников, волнуют парня отнюдь не премудрости военного дела, а отношения с его девушкой Кан Ён-джу. Устав от его нытья и подозрений, Ён-джу предлагает расстаться, но позже всё-таки решает лично встретиться и поговорить. Когда девушка в компании положившего на неё глаз коллеги направляется в Каннам, жителей Сеула начинает захватывать зомби-инфекция.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/f7513114-a5be-4bb1-aa2c-ad5107c1d491/600x900","url":"https://www.kinopoisk.ru/series/6065020/","country":["Корея Южная"],"director":["Юн Сон-хён"],"cast":["Пак Чон-мин","Ким Джи-су","Лим Сон-джэ","Ким Сан-хын"],"duration":null,"note":"","posterFile":"posters/6065020.webp","shortDesc":"Рядовой Ли Джэ-юн несёт службу в отряде ПВО, дислоцирующемся на крыше каннамской высотки."},{"id":"6555657","kind":"series","type":"TVSeries","title":"Бухта вдов","original":"Widow's Bay","year":"2026","genres":["ужасы","драма","комедия"],"rating":7.458,"votes":46726,"desc":"Том Лофтис, мэр города на небольшом острове в Новой Англии, противостоит суеверным местным жителям, которые считают свой остров проклятым. Том всеми силами старается развивать экономику города и привлечь туристов, несмотря на отпор со стороны населения и зловещие стечения обстоятельств.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/970f7800-c636-46ff-bccc-6de65d167cdb/600x900","url":"https://www.kinopoisk.ru/series/6555657/","country":["США"],"director":["Хиро Мураи","Эндрю ДеЯнг"],"cast":["Мэттью Риз","Кингстон Руми Сауфвик","Кейт О’Флинн","Кевин Кэрролл"],"duration":null,"note":"","posterFile":"posters/6555657.webp","shortDesc":"Том Лофтис, мэр города на небольшом острове в Новой Англии, противостоит суеверным местным жителям, которые считают…"},{"id":"1113116","kind":"series","type":"TVSeries","title":"Чем мы заняты в тени","original":"What We Do in the Shadows","year":"2019","genres":["комедия","ужасы"],"rating":8.114,"votes":105305,"desc":"Три вампира делят дом, решают бытовые конфликты, ищут любовь — и свежую кровь, без которой им не прожить.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/e03829a7-b9f1-4bcd-920e-1fa6109dfb05/600x900","url":"https://www.kinopoisk.ru/series/1113116/","country":["США","Канада"],"director":["Яна Горская","Кайл Ньюачек"],"cast":["Кайван Новак","Мэтт Берри","Натасия Деметриу","Харви Гильен"],"duration":null,"note":"Он же «Реальные упыри»","posterFile":"posters/1113116.webp","shortDesc":"Три вампира делят дом, решают бытовые конфликты, ищут любовь — и свежую кровь, без которой им не прожить."},{"id":"9416511","kind":"series","type":"TVSeries","title":"Его и её","original":"His & Hers","year":"2026","genres":["триллер","драма","криминал","детектив"],"rating":7.376,"votes":65502,"desc":"Анна Эндрюс, тележурналистка из Атланты, возвращается в дело спустя год отсутствия. За это время Анна лишилась должности главной ведущей программы новостей, и, чтобы вернуть работу, она вызывается сделать репортаж в своём родном городе Далонеге об убийстве женщины. В родном городе она вновь встречает своего отдалившегося мужа, переехавшего из Атланты детектива Джека Харпера, которому поручено расследование убийства. Супруги относятся друг к другу с подозрением и соревнуются в расследовании дела.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/ae3876f1-c50f-4820-b539-5f28e48d488d/600x900","url":"https://www.kinopoisk.ru/series/9416511/","country":["США"],"director":["Аня Марквардт","Уильям Олдройд"],"cast":["Тесса Томпсон","Джон Бернтал","Сунита Мани","Пабло Шрайбер"],"duration":null,"note":"","posterFile":"posters/9416511.webp","shortDesc":"Анна Эндрюс, тележурналистка из Атланты, возвращается в дело спустя год отсутствия."},{"id":"15398783","kind":"series","type":"TVSeries","title":"Ночь дурака","original":"Fool Night","year":"2026","genres":["аниме","мультфильм","триллер","фантастика"],"rating":7.417,"votes":253,"desc":"В мире, где уже сто лет солнце скрыто за плотными облаками, кислород на исходе. Люди могут пройти трансфлорацию — превратиться в растение и получить деньги на два года жизни. Тосиро Камия соглашается на процедуру и неожиданно обретает способность слышать язык растений.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/b8ea2b8f-b064-41fd-8f16-37cf6b192339/600x900","url":"https://www.kinopoisk.ru/series/15398783/","country":["Япония"],"director":["Ацуюки Юкава"],"cast":["Коки Утияма","Дзюнъя Эноки","Минако Котобуки","Ая Эндо"],"duration":25,"note":"По одноимённой манге Касуми Ясуды.","posterFile":"posters/15398783.webp","shortDesc":"В мире, где уже сто лет солнце скрыто за плотными облаками, кислород на исходе."},{"id":"874941","kind":"film","type":"Movie","title":"Игра Джералда","original":"Gerald's Game","year":"2017","genres":["триллер","драма"],"rating":6.507,"votes":63803,"desc":"После того как муж падает с сердечным приступом в разгар интимной игры, молодая женщина остается прикованной к кровати. Но её одиночество будет недолгим. Все страхи, которые она когда-либо испытывала, придут к ней, и уединённый дом постепенно превратится в зловещую камеру пыток.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/cc4e468c-a8f5-4672-a016-997d8a8c5459/600x900","url":"https://www.kinopoisk.ru/film/874941/","country":["США"],"director":["Майк Флэнаган"],"cast":["Карла Гуджино","Брюс Гринвуд","Кьяра Аурелия","Карел Стрёйкен"],"duration":103,"note":"В роликах встречается как «Игра Джеральда».","posterFile":"posters/874941.webp","shortDesc":"После того как муж падает с сердечным приступом в разгар интимной игры, молодая женщина остается прикованной к…"},{"id":"568258","kind":"film","type":"Movie","title":"Всё могу","original":"Absolutely Anything","year":"2015","genres":["фантастика","комедия"],"rating":6.398,"votes":251526,"desc":"Злобные инопланетяне, собираясь уничтожить Землю, дают ей последний шанс — наделяют учителя-неудачника Нила Кларка способностью исполнять любые желания. Он бы мог положить конец войнам или воскресить величайшие умы всех времен, однако теперь его окружают заманчивые возможности, которые грозят привести к беспределу: стать президентом США, соблазнить неприступную красотку или заставить заговорить собственного пса.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/f127a320-f7cf-4553-8e5e-779e4ec323c9/600x900","url":"https://www.kinopoisk.ru/film/568258/","country":["Великобритания"],"director":["Терри Джонс"],"cast":["Саймон Пегг","Кейт Бекинсейл","Санджив Бхаскар","Роб Риггл"],"duration":85,"note":"","posterFile":"posters/568258.webp","shortDesc":"Злобные инопланетяне, собираясь уничтожить Землю, дают ей последний шанс — наделяют учителя-неудачника Нила Кларка…"},{"id":"4830353","kind":"film","type":"Movie","title":"Чудесная история Генри Шугара","original":"The Wonderful Story of Henry Sugar","year":"2023","genres":["короткометражка","драма","комедия","фэнтези"],"rating":7.417,"votes":21853,"desc":"История Генри Шугара, который способен видеть сквозь предметы и предсказывать будущее с помощью украденной им книги.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/6f1588ef-76e6-4d44-996f-8161c00b8d6b/600x900","url":"https://www.kinopoisk.ru/film/4830353/","country":["США","Великобритания"],"director":["Уэс Андерсон"],"cast":["Рэйф Файнс","Бенедикт Камбербэтч","Дев Патель","Бен Кингсли"],"duration":40,"note":"","posterFile":"posters/4830353.webp","shortDesc":"История Генри Шугара, который способен видеть сквозь предметы и предсказывать будущее с помощью украденной им книги."},{"id":"324","kind":"film","type":"Movie","title":"Поймай меня, если сможешь","original":"Catch Me If You Can","year":"2002","genres":["криминал","биография","комедия"],"rating":8.528,"votes":870504,"desc":"Фрэнк Эбегнейл успел поработать врачом, адвокатом и пилотом на пассажирской авиалинии – и все это до достижения полного совершеннолетия в 21 год. Мастер в обмане и жульничестве, он также обладал искусством подделки документов, что в конечном счете принесло ему миллионы долларов, которые он получил по фальшивым чекам. Агент ФБР Карл Хэнрэтти отдал бы все, чтобы схватить Фрэнка и привлечь к ответственности за свои деяния, но Фрэнк всегда опережает его на шаг, заставляя продолжать погоню.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/e38dd6f9-610e-4c90-8540-dc48560cb9cc/600x900","url":"https://www.kinopoisk.ru/film/324/","country":["США","Канада"],"director":["Стивен Спилберг"],"cast":["Леонардо ДиКаприо","Том Хэнкс","Кристофер Уокен","Натали Бай"],"duration":141,"note":"","posterFile":"posters/324.webp","shortDesc":"Фрэнк Эбегнейл успел поработать врачом, адвокатом и пилотом на пассажирской авиалинии – и все это до достижения…"},{"id":"4869021","kind":"film","type":"Movie","title":"Великий уравнитель 3","original":"The Equalizer 3","year":"2023","genres":["боевик","триллер","криминал"],"rating":6.695,"votes":64360,"desc":"Покончив с работой тайного агента Роберт Макколл продолжает отстаивать правду в повседневной жизни и защищать тех, кто в этом нуждается. Находясь в Южной Италии он узнает, что его друзья оказались под влиянием местных криминальных авторитетов. Когда события обостряются, Макколл решает встать на защиту справедливости, вступив в борьбу с мафией.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/c8cb82d6-d85d-414e-8fe4-6b1e99368ae2/600x900","url":"https://www.kinopoisk.ru/film/4869021/","country":["США","Италия","Австралия"],"director":["Антуан Фукуа"],"cast":["Дензел Вашингтон","Дакота Фаннинг","Эудженио Мастрандреа","Дэвид Денман"],"duration":109,"note":"","posterFile":"posters/4869021.webp","shortDesc":"Покончив с работой тайного агента Роберт Макколл продолжает отстаивать правду в повседневной жизни и защищать тех…"},{"id":"4922959","kind":"film","type":"Movie","title":"Догмен","original":"Dogman","year":"2023","genres":["драма","боевик"],"rating":7.753,"votes":665212,"desc":"Попавшегося полиции странного мужчину в инвалидной коляске, у которого в фургоне обнаружили стаю разнопородных собак, а в месте его проживания — несколько трупов, допрашивает психиатр-криминалист. Тот охотно рассказывает о своём трудном детстве: как жестокий отец посадил его в клетку к псам, из-за чего у мальчика развилась с животными невероятная эмоциональная связь — теперь собаки в точности выполняют все его приказы.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/740fe2d6-0813-470a-8ca0-38cda5ba2303/600x900","url":"https://www.kinopoisk.ru/film/4922959/","country":["Франция","США"],"director":["Люк Бессон"],"cast":["Калеб Лэндри Джонс","Джоджо Т. Гиббс","Кристофер Денэм","Клеменс Шик"],"duration":113,"note":"В оригинале — DogMan.","posterFile":"posters/4922959.webp","shortDesc":"Попавшегося полиции странного мужчину в инвалидной коляске, у которого в фургоне обнаружили стаю разнопородных собак…"},{"id":"1013343","kind":"film","type":"Movie","title":"Вонка","original":"Wonka","year":"2023","genres":["мюзикл","фэнтези","комедия","приключения","семейный"],"rating":7.146,"votes":101093,"desc":"Мечтая открыть магазин в городе, известном своим шоколадом, молодой бедный начинающий фокусник и изобретатель Вилли Вонка обнаруживает, что индустрией управляет картель жадных шоколатье. Пытаясь осуществить мечту, он использует все свои фантазии и дерзкие идеи и борется с хитрыми конкурентами.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/2cce4627-1099-477e-a2ec-a0025cb1fea4/600x900","url":"https://www.kinopoisk.ru/film/1013343/","country":["США","Великобритания","Канада"],"director":["Пол Кинг"],"cast":["Тимоти Шаламе","Колин О’Брайен","Кала Лэйн","Кигэн-Майкл Ки"],"duration":116,"note":"В русском прокате — «Вилли Вонка».","posterFile":"posters/1013343.webp","shortDesc":"Мечтая открыть магазин в городе, известном своим шоколадом, молодой бедный начинающий фокусник и изобретатель Вилли…"},{"id":"1309329","kind":"film","type":"Movie","title":"В духе Рождества","original":"Spirited","year":"2022","genres":["мюзикл","фэнтези","комедия","семейный"],"rating":6.479,"votes":19537,"desc":"Три духа Рождества пытаются исправить вредного пиарщика Клинта Бриггса.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/5a280aa5-3794-48ea-a3bc-b39d978c8e4d/600x900","url":"https://www.kinopoisk.ru/film/1309329/","country":["США"],"director":["Шон Андерс"],"cast":["Уилл Феррелл","Райан Рейнольдс","Октавия Спенсер","Патрик Пейдж"],"duration":127,"note":"","posterFile":"posters/1309329.webp","shortDesc":"Три духа Рождества пытаются исправить вредного пиарщика Клинта Бриггса."},{"id":"428683","kind":"film","type":"Movie","title":"Армия мертвецов","original":"Army of the Dead","year":"2021","genres":["ужасы","драма","боевик"],"rating":5.9,"votes":69212,"desc":"В пустыне Невады перевозивший секретный груз военный конвой попал в аварию, и на свободу вырвался альфа-зомби, обладающий неплохой физподготовкой и мгновенно обративший всех попавшихся ему людей в ходячих мертвецов. Так Лас-Вегас наводнили зомби. Эпидемию удалось сдержать, построив вокруг города стену из грузовых контейнеров. Некоторое время спустя, согласившись за кругленькую сумму на соблазнительное предложение владельца одной из лас-вегасских высоток, Скотт Уорд собирает команду наёмников, чтобы вытащить из хранилища здания 200 млн. долларов. И главное — нужно успеть провернуть операцию до того, как на город сбросят ядерную бомбу.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/931b0013-5186-4bf4-825f-3418752a65c2/600x900","url":"https://www.kinopoisk.ru/film/428683/","country":["США"],"director":["Зак Снайдер"],"cast":["Дэйв Батиста","Элла Пернелл","Ана де ла Регера","Маттиас Швайгхёфер"],"duration":148,"note":"","posterFile":"posters/428683.webp","shortDesc":"В пустыне Невады перевозивший секретный груз военный конвой попал в аварию, и на свободу вырвался альфа-зомби…"},{"id":"484474","kind":"film","type":"Movie","title":"Однажды в Ирландии","original":"The Guard","year":"2011","genres":["триллер","комедия","криминал"],"rating":7.64,"votes":174174,"desc":"Женщины, выпивка и веселые шутки – вот радости добродушного ирландского полицейского, сержанта Джерри Бойла. Он никогда не помышлял о геройстве, пока однажды в городишке Голуэй не появился агент ФБР, который призвал незадачливого служителя порядка помочь ему накрыть международную банду наркоторговцев. Смогут ли сработаться веселый рыжий ирландец и решительный афроамериканец? Ведь дело, за которое они взялись, окажется таким же непредсказуемым, как и они сами...","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/bb42cf00-bf15-4d47-91d1-027ee3c62fc2/600x900","url":"https://www.kinopoisk.ru/film/484474/","country":["Великобритания","Ирландия","США"],"director":["Джон Майкл Макдона"],"cast":["Брендан Глисон","Дон Чидл","Марк Стронг","Лиам Каннингэм"],"duration":96,"note":"","posterFile":"posters/484474.webp","shortDesc":"Женщины, выпивка и веселые шутки – вот радости добродушного ирландского полицейского, сержанта Джерри Бойла."},{"id":"722886","kind":"film","type":"Movie","title":"Миллион способов потерять голову","original":"A Million Ways to Die in the West","year":"2014","genres":["комедия","вестерн"],"rating":6.264,"votes":89675,"desc":"Угораздило же влюбиться не в том месте и не в то время. Здесь хамят в ресторанах, о горячей воде слагают легенды, да и с транспортом полный коллапс. Но у таинственной незнакомки отменная фигура, да и стреляет она без промаха. Кто же по своей воле откажется от такой красотки?","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/0dac410a-b690-4fe1-8e2b-f49f8f2a237e/600x900","url":"https://www.kinopoisk.ru/film/722886/","country":["США"],"director":["Сет Макфарлейн"],"cast":["Сет Макфарлейн","Шарлиз Терон","Аманда Сайфред","Лиам Нисон"],"duration":116,"note":"","posterFile":"posters/722886.webp","shortDesc":"Угораздило же влюбиться не в том месте и не в то время. Здесь хамят в ресторанах, о горячей воде слагают легенды, да…"},{"id":"4703238","kind":"film","type":"Movie","title":"Ренфилд","original":"Renfield","year":"2023","genres":["комедия","ужасы","криминал","боевик"],"rating":6.406,"votes":40123,"desc":"Новый Орлеан. Ренфилд, верный слуга графа Дракулы, подыскивает своему хозяину пропитание в группе психологической поддержки пострадавших от токсичных отношений: разыскивает их мучителей и скармливает вампиру. Внезапно он осознаёт, что сам стал жертвой нарцисса с клыками, и решает избавиться от его власти. А в это время неподкупная сотрудница полиции, пытаясь прижать местную банду наркоторговцев, оказывается под дулом пистолета одного из её главарей. На помощь девушке внезапно приходит оказавшийся рядом Ренфилд.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/927d7707-42e6-4143-8a46-57725f3b78a4/600x900","url":"https://www.kinopoisk.ru/film/4703238/","country":["США","Великобритания","Канада"],"director":["Крис МакКей"],"cast":["Николас Холт","Николас Кейдж","Аквафина","Бен Шварц"],"duration":93,"note":"","posterFile":"posters/4703238.webp","shortDesc":"Новый Орлеан. Ренфилд, верный слуга графа Дракулы, подыскивает своему хозяину пропитание в группе психологической…"},{"id":"464290","kind":"film","type":"Movie","title":"Два ствола","original":"2 Guns","year":"2013","genres":["боевик","комедия","криминал"],"rating":7.089,"votes":145506,"desc":"Это история двух грабителей, которые на самом деле не те, кем кажутся. Один из них — агент из управления по борьбе с наркотиками, а другой — тайный агент разведки ВМС. Сами того не желая, они занимаются расследованием дел друг друга, а также воруют деньги у мафии. Но однажды героям придется украсть деньги у ЦРУ.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/d9e34859-dc4e-48de-865c-a5104584e2e2/600x900","url":"https://www.kinopoisk.ru/film/464290/","country":["США"],"director":["Бальтасар Кормакур"],"cast":["Дензел Вашингтон","Марк Уолберг","Пола Пэттон","Билл Пэкстон"],"duration":109,"note":"","posterFile":"posters/464290.webp","shortDesc":"Это история двух грабителей, которые на самом деле не те, кем кажутся."},{"id":"694633","kind":"film","type":"Movie","title":"Хоббит: Битва пяти воинств","original":"The Hobbit: The Battle of the Five Armies","year":"2014","genres":["фэнтези","приключения","боевик"],"rating":7.917,"votes":441457,"desc":"Когда отряд из тринадцати гномов нанимал хоббита Бильбо Бэгинса в качестве взломщика и четырнадцатого, «счастливого», участника похода к Одинокой горе, Бильбо полагал, что его приключения закончатся, когда он выполнит свою задачу - найдет сокровище, которое так необходимо предводителю гномов Торину. Путешествие в Эребор, захваченное драконом Смаугом королевство гномов, оказалось еще более опасным, чем предполагали гномы и даже Гэндальф - мудрый волшебник, протянувший Торину и его отряду руку помощи. В погоню за гномами устремилась армия орков, ведомых пробудившимся в руинах древним злом, а эльфы и люди, с которыми Бильбо и его товарищам пришлось иметь дело во время путешествия и которые пострадали от последствий желания гномов вернуть свой дом, предъявили права на щедрое вознаграждение - часть сокровищ Одинокой горы. Скоро неподалеку от Одинокой горы встретятся пять армий, и лишь кровопролитная битва определит результаты смелого гномьего похода.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/ee1276c4-6e67-45cd-94db-8bd47bb21da4/600x900","url":"https://www.kinopoisk.ru/film/694633/","country":["Новая Зеландия","США"],"director":["Питер Джексон"],"cast":["Мартин Фриман","Иэн Маккеллен","Ричард Армитедж","Люк Эванс"],"duration":144,"note":"","posterFile":"posters/694633.webp","shortDesc":"Когда отряд из тринадцати гномов нанимал хоббита Бильбо Бэгинса в качестве взломщика и четырнадцатого, «счастливого»…"},{"id":"853369","kind":"film","type":"Movie","title":"Я – герой","original":"Aiamuahiro","year":"2015","genres":["ужасы","боевик"],"rating":6.176,"votes":5711,"desc":"Мангака-неудачник Хидэо Судзуки сидит на шее у своей девушки Тэкко и никак не нарисует что-нибудь стоящее, чтобы заключить контракт на серию манги. И это обидно вдвойне, потому что 15 лет назад Хидэо получил премию в качестве многообещающего новичка, и его имя звучит как «герой». Наконец у Тэкко кончается терпение, и она вышвыривает Хидэо на улицу вместе с его ненаглядным ружьём. А новости последнее время всё страннее и страннее — сообщают о сходящих с ума людях, бросающихся на случайных прохожих и всех, кому не повезло оказаться поблизости.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/9bb8c0e3-dc97-4f89-a1c4-dd6635719adc/600x900","url":"https://www.kinopoisk.ru/film/853369/","country":["Япония"],"director":["Синсуке Сато"],"cast":["Ё Оидзуми","Касуми Аримура","Масами Нагасава","Хисаси Ёсидзава"],"duration":126,"note":"В роликах — «Я герой».","posterFile":"posters/853369.webp","shortDesc":"Мангака-неудачник Хидэо Судзуки сидит на шее у своей девушки Тэкко и никак не нарисует что-нибудь стоящее, чтобы…"},{"id":"1176115","kind":"series","type":"TVSeries","title":"Телохранитель","original":"Bodyguard","year":"2018","genres":["триллер","боевик","драма","детектив","криминал"],"rating":7.485,"votes":21464,"desc":"Дэвид Бадд — ветеран войны и телохранитель, обеспечивающий безопасность членов королевской семьи и правительства Великобритании. Ему поручена охрана министра внутренних дел Джулии Монтегю. Бадд оказывается в непростом положении, ведь его убеждения кардинально отличаются от взглядов той, кого ему предстоит защищать. А учитывая военные травмы прошлого, из телохранителя он может превратиться в главную угрозу.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/e2dfebf0-ab86-4a2c-a60a-7ad5754b7f14/600x900","url":"https://www.kinopoisk.ru/series/1176115/","country":["Великобритания"],"director":["Джон Стриклэнд","Тома Венсан"],"cast":["Ричард Мэдден","Кили Хоуз","Софи Рандл","Винсент Франклин"],"duration":null,"note":"","posterFile":"posters/1176115.webp","shortDesc":"Дэвид Бадд — ветеран войны и телохранитель, обеспечивающий безопасность членов королевской семьи и правительства…"},{"id":"277537","kind":"series","type":"TVSeries","title":"Декстер","original":"Dexter","year":"2006","genres":["триллер","драма","криминал","детектив"],"rating":8.308,"votes":471674,"desc":"Я — Декстер. Декстер Морган. Я работаю судмедэкспертом в полиции Майами. Я не понимаю любви, мне безразличен секс, и у меня нет чувств. А еще я серийный убийца. Мой отец был полицейским и прекрасно обучил меня прятать улики. Обычным гражданам не стоит меня бояться, я убиваю только преступников, подонков, до которых почему-либо не смогла или не захотела добраться полиция. Я убиваю их, аккуратно распиливаю на части и избавляюсь от трупов. Убийство для меня — творческий акт, искусство. Но однажды… В Майами появляется некто, равный мне. Даже превзошедший меня. Сумевший меня заинтересовать. Предложивший мне своего рода товарищеское состязание. Кто этот загадочный и неуловимый «икс»?..","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/9c1a546d-0706-449a-af04-82090394d8fb/600x900","url":"https://www.kinopoisk.ru/series/277537/","country":["США"],"director":["Джон Дал","Стив Шилл","Кит Гордон","Маркос Сига"],"cast":["Майкл С. Холл","Дженнифер Карпентер","Дэвид Зайас","Джеймс Римар"],"duration":null,"note":"","posterFile":"posters/277537.webp","shortDesc":"Я — Декстер. Декстер Морган. Я работаю судмедэкспертом в полиции Майами."},{"id":"5351514","kind":"series","type":"TVSeries","title":"Подземелье вкусностей","original":"Danjon meshi","year":"2024","genres":["аниме","мультфильм","фэнтези","комедия"],"rating":8.157,"votes":12863,"desc":"Искатели приключений отправляются в проклятое подземное королевство, чтобы спасти своего товарища и по дороге устраивают настоящий хаос.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/1d286d79-2108-4a4a-b258-5d19dce0a4ed/600x900","url":"https://www.kinopoisk.ru/series/5351514/","country":["Япония"],"director":["Ёсихиро Миядзима","Кодаи Накано","Юити Симодаира","Yuki Kouno"],"cast":["Кэнтаро Кумагаи","Асуна Томари","Саяка Сэнбонги","Хироси Нака"],"duration":null,"note":"Аниме-сериал.","posterFile":"posters/5351514.webp","shortDesc":"Искатели приключений отправляются в проклятое подземное королевство, чтобы спасти своего товарища и по дороге…"},{"id":"257376","kind":"series","type":"TVSeries","title":"Берсерк","original":"Kenpu denki baruseruku","year":"1997","genres":["аниме","мультфильм","фэнтези","боевик","драма"],"rating":8.614,"votes":89592,"desc":"Через предательство и кровь к власти пришел новый король. Его демоны-подручные чинят несправедливости до тех пор, пока в город однажды ночью не приходит тяжело вооруженный воин. Весь покрытый оружием, броней и шрамами он называет себя Чёрным Мечником. Размеры его меча могут сравниться только с его ненавистью к королю и его демонам.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/a901c017-ce3c-42b0-b13c-5b1009a6bf6d/600x900","url":"https://www.kinopoisk.ru/series/257376/","country":["Япония","Польша"],"director":["Наохито Такахаси"],"cast":["Нобутоси Канна","Унсё Исидзука","Юко Миямура","Акира Исида"],"duration":null,"note":"Сериал 1997 года; в ролике — «Берсерк».","posterFile":"posters/257376.webp","shortDesc":"Через предательство и кровь к власти пришел новый король. Его демоны-подручные чинят несправедливости до тех пор…"},{"id":"927494","kind":"film","type":"Movie","title":"Плохие парни до конца","original":"Bad Boys: Ride or Die","year":"2024","genres":["боевик","комедия","криминал"],"rating":7.013,"votes":82150,"desc":"Полицейские Майами Маркус Бернетт и Майк Лоури узнают из теленовостей, что их погибшего капитана полиции Конрада Говарда обвиняют в коррупции и связях с наркокартелями. Маркус и Майк отказываются в это верить, а вскоре получают видеозапись от самого Говарда, снятую им перед смертью, в которой он просит найти своих убийц и восстановить его честное имя. Сделать это не так просто, теперь охота объявлена на самих Бернетта и Лоури. Парни вынуждены пуститься в бега.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/0afc53d0-2c61-48e6-a487-0e8ef470cf74/600x900","url":"https://www.kinopoisk.ru/film/927494/","country":["США"],"director":["Адиль Эль Арби","Билал Фалла"],"cast":["Уилл Смит","Мартин Лоуренс","Ванесса Энн Хадженс","Александр Людвиг"],"duration":115,"note":"","posterFile":"posters/927494.webp","shortDesc":"Полицейские Майами Маркус Бернетт и Майк Лоури узнают из теленовостей, что их погибшего капитана полиции Конрада…"},{"id":"784512","kind":"film","type":"Movie","title":"Полицейский из Беверли-Хиллз: Аксель Фоули","original":"Beverly Hills Cop: Axel F","year":"2024","genres":["боевик","комедия","криминал","детектив"],"rating":6.411,"votes":16031,"desc":"Аксель Фоули всё ещё охраняет правопорядок на улицах Детройта, где все знают его по имени. Старый друг Билли Роузвуд вновь вызывает Акселя в Беверли-Хиллз, где он в частном порядке расследует дело, связанное с наркотиками и коррупцией в полиции. А дочь Акселя Джейн, которая и разговаривать с отцом не хочет, защищает в суде одного из фигурантов этого дела — наркодилера, на которого пытаются повесить убийство полицейского — и её жизнь оказывается в опасности.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/66813ac7-0bef-40fe-85a7-b9e0ede709a9/600x900","url":"https://www.kinopoisk.ru/film/784512/","country":["США"],"director":["Марк Моллой"],"cast":["Эдди Мерфи","Тейлор Пейдж","Джозеф Гордон-Левитт","Джадж Райнхолд"],"duration":118,"note":"","posterFile":"posters/784512.webp","shortDesc":"Аксель Фоули всё ещё охраняет правопорядок на улицах Детройта, где все знают его по имени."},{"id":"4947994","kind":"film","type":"Movie","title":"Территория зла","original":"Land of Bad","year":"2023","genres":["боевик","триллер"],"rating":7.199,"votes":232924,"desc":"Отряд американского спецназа тайно высаживается на территорию Филиппин для выполнения секретной миссии по спасению важного заложника. С базы поддержку с воздуха осуществляют оператор беспилотника Рипер и его напарница. Вскоре ситуация принимает неожиданный оборот, и бойцы вынуждены вступить в бой с превосходящими силами противника, после чего в живых остаётся лишь сержант Кинни — молодой морпех, отвечающий за связь с Рипером и координацию его действий. Для Кинни это лишь вторая боевая миссия, и теперь парню придётся в одиночку пробираться по вражеской территории к точке эвакуации, а Рипер становится его единственной надеждой на спасение.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/597130f8-fefb-4006-8cff-f11e371a2f06/600x900","url":"https://www.kinopoisk.ru/film/4947994/","country":["США","Австралия"],"director":["Уильям Юбэнк"],"cast":["Лиам Хемсворт","Рассел Кроу","Люк Хемсворт","Рики Уиттл"],"duration":113,"note":"","posterFile":"posters/4947994.webp","shortDesc":"Отряд американского спецназа тайно высаживается на территорию Филиппин для выполнения секретной миссии по спасению…"},{"id":"5102255","kind":"film","type":"Movie","title":"Головоломка 2","original":"Inside Out 2","year":"2024","genres":["мультфильм","комедия","семейный","фэнтези"],"rating":7.737,"votes":195429,"desc":"Райли уже подросток, и штаб-квартира в её мозгу подвергается капитальному ремонту, чтобы дать место новым эмоциям. Радость, Грусть, Гнев, Страх и Отвращение никак не ожидали появления Тревожности, Зависти, Смущения и Скуки. Райли с двумя лучшими подругами отправляется в хоккейный лагерь, где у неё появляется шанс попасть в команду старшей школы, и Радость уверена, что лучше всех знает, что делать в данной ситуации. Так же считает и Тревожность.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/c0a739ce-0db7-4d4e-9fb3-30bb949e290a/600x900","url":"https://www.kinopoisk.ru/film/5102255/","country":["США"],"director":["Келси Манн"],"cast":["Эми Полер","Майя Хоук","Кенсингтон Таллман","Лиза Лапира"],"duration":96,"note":"","posterFile":"posters/5102255.webp","shortDesc":"Райли уже подросток, и штаб-квартира в её мозгу подвергается капитальному ремонту, чтобы дать место новым эмоциям."},{"id":"1008444","kind":"film","type":"Movie","title":"Дэдпул и Росомаха","original":"Deadpool & Wolverine","year":"2024","genres":["фантастика","боевик","комедия","приключения"],"rating":7.354,"votes":247707,"desc":"Уэйд Уилсон попадает в организацию «Управление временными изменениями», что вынуждает его вернуться к своему альтер-эго Дэдпулу и изменить историю с помощью Росомахи.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/35df2d41-69ee-42d2-a029-41fa52b03cc7/600x900","url":"https://www.kinopoisk.ru/film/1008444/","country":["США","Великобритания","Новая Зеландия","Канада"],"director":["Шон Леви"],"cast":["Райан Рейнольдс","Хью Джекман","Эмма Коррин","Морена Баккарин"],"duration":128,"note":"","posterFile":"posters/1008444.webp","shortDesc":"Уэйд Уилсон попадает в организацию «Управление временными изменениями», что вынуждает его вернуться к своему…"},{"id":"89540","kind":"series","type":"TVSeries","title":"Семнадцать мгновений весны","original":"","year":"1973","genres":["военный","драма","приключения","история"],"rating":9.02,"votes":238480,"desc":"Германия, канун окончания Второй мировой войны. Советский разведчик полковник Исаев, он же - штандартенфюрер СС Штирлиц, исполняет последние задания Центра, диктуемые ходом военных действий и политическими интригами верхов противоборствующих сторон.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/a1a8d14f-bff3-44a0-bdd5-77727f733c30/600x900","url":"https://www.kinopoisk.ru/series/89540/","country":["СССР"],"director":["Татьяна Лиознова"],"cast":["Вячеслав Тихонов","Леонид Броневой","Екатерина Градова","Ростислав Плятт"],"duration":null,"note":"В роликах — «17 мгновений весны».","posterFile":"posters/89540.webp","shortDesc":"Германия, канун окончания Второй мировой войны. Советский разведчик полковник Исаев, он же - штандартенфюрер СС…"},{"id":"4996","kind":"film","type":"Movie","title":"Общество мертвых поэтов","original":"Dead Poets Society","year":"1989","genres":["драма"],"rating":8.268,"votes":261716,"desc":"Джон Китинг — новый преподаватель английской словесности в консервативном американском колледже. От чопорной массы учителей его выгодно отличают легкость общения, эксцентричное поведение и пренебрежение к программе обучения. Однажды он посвящает своих подопечных в тайну Общества мёртвых поэтов. С этого момента каждый из учеников старается обрести свой собственный голос в безликом хоре, взглянуть на окружающий мир, высоко подпрыгнув над серой школьной оградой.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/66058481-9b77-4b51-9d4b-65db5cd796d2/600x900","url":"https://www.kinopoisk.ru/film/4996/","country":["США"],"director":["Питер Уир"],"cast":["Робин Уильямс","Роберт Шон Леонард","Итан Хоук","Джош Чарльз"],"duration":128,"note":"","posterFile":"posters/4996.webp","shortDesc":"Джон Китинг — новый преподаватель английской словесности в консервативном американском колледже."},{"id":"345","kind":"film","type":"Movie","title":"Молчание ягнят","original":"The Silence of the Lambs","year":"1990","genres":["триллер","детектив","криминал","драма","ужасы"],"rating":8.332,"votes":609825,"desc":"Психопат похищает и убивает молодых женщин по всему Среднему Западу. ФБР, уверенное, что все преступления совершены одним и тем же человеком, поручает агенту Клариссе Старлинг встретиться с заключенным-маньяком Ганнибалом Лектером, который мог бы помочь составить психологический портрет убийцы. Сам Лектер отбывает наказание за убийства и каннибализм. Он согласен помочь Клариссе лишь в том случае, если она попотчует его больное воображение подробностями своей личной жизни.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/9c655ce1-2b59-4941-97aa-f9e928ed0ff4/600x900","url":"https://www.kinopoisk.ru/film/345/","country":["США"],"director":["Джонатан Демме"],"cast":["Джоди Фостер","Энтони Хопкинс","Брук Смит","Скотт Гленн"],"duration":118,"note":"","posterFile":"posters/345.webp","shortDesc":"Психопат похищает и убивает молодых женщин по всему Среднему Западу."},{"id":"41519","kind":"film","type":"Movie","title":"Брат","original":"","year":"1997","genres":["драма","криминал","боевик"],"rating":8.383,"votes":1841335,"desc":"Демобилизовавшись, Данила Багров возвращается в родной городок. Но скучная жизнь провинции его не устраивает, и он отправляется в Петербург, где, по слухам, уже несколько лет процветает его старший брат. Данила находит брата, но всё оказывается не так просто — брат работает наемным убийцей.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/e9008e2f-433f-43b0-b9b8-2ea8e3fb6c9b/600x900","url":"https://www.kinopoisk.ru/film/41519/","country":["Россия"],"director":["Алексей Балабанов"],"cast":["Сергей Бодров мл.","Виктор Сухоруков","Светлана Письмиченко","Мария Милютина"],"duration":96,"note":"","posterFile":"posters/41519.webp","shortDesc":"Демобилизовавшись, Данила Багров возвращается в родной городок."},{"id":"43970","kind":"film","type":"Movie","title":"Сталкер","original":"","year":"1979","genres":["фантастика","драма","детектив","приключения"],"rating":8.1,"votes":227430,"desc":"В некой запретной Зоне, по слухам, существует комната, где исполняются самые заветные желания. К этой комнате отправляются модный Писатель и авторитетный Профессор — каждый по своим причинам, о которых предпочитают не говорить. А ведет их туда Сталкер — проводник по Зоне — то ли юродивый, то ли апостол новой веры.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/731b20e7-b3b5-4ec4-b503-128e31cda34b/600x900","url":"https://www.kinopoisk.ru/film/43970/","country":["СССР"],"director":["Андрей Тарковский"],"cast":["Александр Кайдановский","Анатолий Солоницын","Николай Гринько","Алиса Фрейндлих"],"duration":163,"note":"","posterFile":"posters/43970.webp","shortDesc":"В некой запретной Зоне, по слухам, существует комната, где исполняются самые заветные желания."},{"id":"531","kind":"film","type":"Movie","title":"Дорога","original":"La strada","year":"1954","genres":["драма"],"rating":7.993,"votes":19245,"desc":"Фильм о нечеловеческой жестокости и человеческом страдании, о непростых отношениях немножко сумасшедшей, немножко святой, взъерошенной, смешной, неуклюжей и нежной Джельсомины и мрачного, массивного, грубого и звероподобного Дзампано - женщины и мужчины, совершенно чуждых друг другу, но волею судеб, неизвестно почему, оказавшихся вместе...","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/cf7a4d92-75d5-47a8-bc75-396fafe282f8/600x900","url":"https://www.kinopoisk.ru/film/531/","country":["Италия"],"director":["Федерико Феллини"],"cast":["Энтони Куинн","Джульетта Мазина","Ричард Бейсхарт","Альдо Сильвани"],"duration":108,"note":"","posterFile":"posters/531.webp","shortDesc":"Фильм о нечеловеческой жестокости и человеческом страдании, о непростых отношениях немножко сумасшедшей, немножко…"},{"id":"653696","kind":"film","type":"Movie","title":"Географ глобус пропил","original":"","year":"2013","genres":["драма"],"rating":7.351,"votes":200027,"desc":"Молодой биолог Виктор Служкин от безденежья идет работать учителем географии в обычную пермскую школу. Он борется, а потом и дружит с учениками, конфликтует с завучем, ведет десятиклассников в поход - сплавляться по реке. Еще он пьет с друзьями вино, пытается ужиться с женой и водит в детский сад маленькую дочку. Он просто живет...","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/31240813-dee8-446c-8515-57761b8de36d/600x900","url":"https://www.kinopoisk.ru/film/653696/","country":["Россия"],"director":["Александр Велединский"],"cast":["Константин Хабенский","Анфиса Черных","Елена Лядова","Александр Робак"],"duration":125,"note":"","posterFile":"posters/653696.webp","shortDesc":"Молодой биолог Виктор Служкин от безденежья идет работать учителем географии в обычную пермскую школу."},{"id":"196604","kind":"film","type":"Movie","title":"Нефть","original":"There Will Be Blood","year":"2007","genres":["драма"],"rating":7.858,"votes":183795,"desc":"Начало XX века. Предприниматель Дэниэл Плэйнвью ищет золото и серебро, а находит нефть. За несколько лет он становится преуспевающим нефтяником, разработавшим уже несколько скважин. Однажды он узнает про новое месторождение. Уцепившись за этот шанс разбогатеть, Дэниэл делает всё, чтобы добиться своего.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/e772da1f-56ac-4343-acb4-f2d8d63446d5/600x900","url":"https://www.kinopoisk.ru/film/196604/","country":["США"],"director":["Пол Томас Андерсон"],"cast":["Дэниэл Дэй-Льюис","Пол Дано","Кевин Дж. О’Коннор","Киран Хайндс"],"duration":158,"note":"","posterFile":"posters/196604.webp","shortDesc":"Начало XX века. Предприниматель Дэниэл Плэйнвью ищет золото и серебро, а находит нефть."},{"id":"4450910","kind":"film","type":"Movie","title":"Ника","original":"","year":"2022","genres":["биография","драма"],"rating":7.254,"votes":38218,"desc":"В детстве Ника Турбина прославилась своими стихами на весь Советский Союз: гастроли, полные стадионы любителей поэзии, богемные вечеринки, встречи со знаменитостями. Восьмилетняя вундеркинд поражала недетской грустью и мудростью своих произведений, но в 14 лет её талант пропал без следа. 2001 год, Нике 27. Она давно не пишет, страдает от алкоголизма и пытается найти себя. Отношения с матерью не складываются, та сватает дочери криминального авторитета, большого поклонника таланта Ники, но сама девушка выбирает простого бармена Ивана.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/41e3077c-854b-4726-8207-e29d0e2f754c/600x900","url":"https://www.kinopoisk.ru/film/4450910/","country":["Россия"],"director":["Василиса Кузьмина"],"cast":["Лиза Янковская","Анна Михалкова","Виталия Корниенко","Иван Фоминов"],"duration":96,"note":"","posterFile":"posters/4450910.webp","shortDesc":"В детстве Ника Турбина прославилась своими стихами на весь Советский Союз: гастроли, полные стадионы любителей…"},{"id":"1115471","kind":"film","type":"Movie","title":"Мастер и Маргарита","original":"","year":"2023","genres":["драма","фэнтези","мелодрама"],"rating":7.608,"votes":568925,"desc":"Москва, 1930-е годы. Популярный драматург обвиняется в антисоветчине: спектакль по его пьесе отменяют, а самого его выгоняют из союза литераторов. В не самый лучший момент своей жизни он встречает глубоко несчастную в браке красавицу Маргариту и начинает новый роман, героями которого становятся люди из его окружения, в том числе — мистический персонаж Воланд, списанный со знакомого иностранца.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/91d89bda-cc8d-4f20-8ebc-ec04f10ce7c6/600x900","url":"https://www.kinopoisk.ru/film/1115471/","country":["Россия"],"director":["Михаил Локшин"],"cast":["Аугуст Диль","Юлия Снигирь","Евгений Цыганов","Клас Банг"],"duration":157,"note":"","posterFile":"posters/1115471.webp","shortDesc":"Москва, 1930-е годы. Популярный драматург обвиняется в антисоветчине: спектакль по его пьесе отменяют, а самого его…"},{"id":"968031","kind":"film","type":"Movie","title":"Бордерлендс","original":"Borderlands","year":"2024","genres":["фантастика","боевик","комедия"],"rating":6.471,"votes":253450,"desc":"Вселенски известная охотница за головами Лилит получает задание отправиться на планету Пандора, где прошло её трудное детство, и вызволить из заточения похищенную бандитами дочку межгалактического бизнесмена Атласа. На месте выясняется, что девочку никто против воли не удерживает, и она весело проводит время в сомнительной компании, а также все считают её Избранной, способной открыть некое легендарное Хранилище.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/5c64a4e6-c823-4872-8ebf-d464d99cf2f6/600x900","url":"https://www.kinopoisk.ru/film/968031/","country":["США","Венгрия"],"director":["Элай Рот"],"cast":["Кейт Бланшетт","Кевин Харт","Эдгар Рамирес","Джейми Ли Кёртис"],"duration":101,"note":"","posterFile":"posters/968031.webp","shortDesc":"Вселенски известная охотница за головами Лилит получает задание отправиться на планету Пандора, где прошло её трудное…"},{"id":"1043758","kind":"film","type":"Movie","title":"Паразиты","original":"Gisaengchung","year":"2019","genres":["драма","триллер","комедия"],"rating":8.054,"votes":950762,"desc":"Обычное корейское семейство Кимов жизнь не балует. Приходится жить в сыром грязном полуподвале, воровать интернет у соседей и перебиваться случайными подработками. Однажды друг сына семейства, уезжая на стажировку за границу, предлагает тому заменить его и поработать репетитором у старшеклассницы в богатой семье Пак. Подделав диплом о высшем образовании, парень отправляется в шикарный дизайнерский особняк и производит на хозяйку дома хорошее впечатление. Тут же ему в голову приходит необычный план по трудоустройству сестры.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/aae3a928-6465-4bed-9af4-16929a44fd79/600x900","url":"https://www.kinopoisk.ru/film/1043758/","country":["Корея Южная"],"director":["Пон Джун-хо"],"cast":["Сон Кан-хо","Ли Сон-гюн","Чо Ё-джон","Чхве У-щик"],"duration":131,"note":"","posterFile":"posters/1043758.webp","shortDesc":"Обычное корейское семейство Кимов жизнь не балует. Приходится жить в сыром грязном полуподвале, воровать интернет у…"},{"id":"195608","kind":"film","type":"Movie","title":"Макс Пэйн","original":"Max Payne","year":"2008","genres":["боевик","триллер","драма","криминал","детектив"],"rating":6.076,"votes":96232,"desc":"Сотруднику Управления по борьбе с наркотиками не на что жаловаться. У него есть все: отличная работа, любящая жена и маленький ребенок. Словом, не жизнь, а американская мечта, которая однажды оборачивается самым страшным кошмаром: какой-то психопат убивает его семью. Отныне у Макса только одна цель - отомстить. Но месть осложняется тем, что его несправедливо обвиняют в убийстве, и все, кому не лень, начинают на него охоту - Полицейское управление Нью-Йорка, уголовный мир и городские власти. Теперь ему уже действительно нечего терять и нечего опасаться. При такой отчаянной решимости только Макс Пэйн способен пролить свет на все тайны, связанные с уничтожением его семьи, и главное, получить удовлетворение от мести, которой он так жаждет.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/ed39b92e-cad1-451a-a309-cd22662134fd/600x900","url":"https://www.kinopoisk.ru/film/195608/","country":["США","Канада"],"director":["Джон Мур"],"cast":["Марк Уолберг","Мила Кунис","Бо Бриджес","Лудакрис"],"duration":100,"note":"","posterFile":"posters/195608.webp","shortDesc":"Сотруднику Управления по борьбе с наркотиками не на что жаловаться."},{"id":"1112513","kind":"series","type":"TVSeries","title":"Властелин колец: Кольца власти","original":"The Lord of the Rings: The Rings of Power","year":"2022","genres":["фэнтези","боевик","драма","приключения"],"rating":6.32,"votes":137420,"desc":"Несмотря на то, что наступили времена относительного мира, разрозненным королевствам предстоит противостоять возрождению зла в Средиземье.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/d5348c89-af8b-4751-8dfc-e97a75f805cb/600x900","url":"https://www.kinopoisk.ru/series/1112513/","country":["США","Новая Зеландия","Канада"],"director":["Шарлотта Брандстром","Санаа Хамри","Уэйн Йип","Луиз Хупер"],"cast":["Морвет Кларк","Чарли Викерз","Чарльз Эдвардс","Исмаэль Крус Кордова"],"duration":null,"note":"Полное название на КП — «Властелин колец: Кольца власти».","posterFile":"posters/1112513.webp","shortDesc":"Несмотря на то, что наступили времена относительного мира, разрозненным королевствам предстоит противостоять…"},{"id":"1394131","kind":"series","type":"TVSeries","title":"Fallout","original":"","year":"2024","genres":["фантастика","боевик","драма","приключения"],"rating":7.961,"votes":209789,"desc":"В 2296 году, более 200 лет спустя после ядерной войны, потомки привилегированных и богатых живут в автономных благоустроенных бункерах, а остальное человечество выживает в жёстких условиях. Умница и красавица Люси Маклин из убежища № 33 собиралась выйти замуж за парня из № 32, но вместо этого их дом подвергается нападению рейдеров, которые похищают её отца. Несмотря на всеобщие возражения, наивная девушка отправляется на поверхность полная решимости отыскать предводительницу рейдеров, и вскоре её путь пересекается с членом военно-религиозной организации «Братство стали» Максимусом и мутантом-охотником за головами, в прошлом — звездой вестернов Купером Говардом.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/332e8e15-2945-4c4b-ad9a-4c734e3eb498/600x900","url":"https://www.kinopoisk.ru/series/1394131/","country":["США"],"director":["Фред Туа","Джонатан Нолан","Клер Килнер","Лиз Фридлендер"],"cast":["Элла Пернелл","Аарон Мотен","Уолтон Гоггинс","Мойзес Ариас"],"duration":null,"note":"","posterFile":"posters/1394131.webp","shortDesc":"В 2296 году, более 200 лет спустя после ядерной войны, потомки привилегированных и богатых живут в автономных…"},{"id":"41194","kind":"film","type":"Movie","title":"Гонгофер","original":"","year":"1992","genres":["ужасы","детектив","приключения"],"rating":6.353,"votes":2615,"desc":"Однажды молодой казак Колька Смагин приехал в Москву со своим дядькой Зарубиным покупать племенного быка. Там он встретил прекрасную Ганну и влюбился. Проведя с любимой чудесную ночь в лесу, утром проснулся Колька, посмотрел на все чужими глазами, затосковал и отправился с дядькой глаза свои выручать.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/a875b9d8-b349-478f-a474-8e916e510518/600x900","url":"https://www.kinopoisk.ru/film/41194/","country":["Россия"],"director":["Бахыт Килибаев"],"cast":["Виктор Степанов","Иван Мартынов","Екатерина Кмит","Мария Виноградова"],"duration":98,"note":"","posterFile":"posters/41194.webp","shortDesc":"Однажды молодой казак Колька Смагин приехал в Москву со своим дядькой Зарубиным покупать племенного быка."},{"id":"1236393","kind":"series","type":"TVSeries","title":"Голяк","original":"Brassic","year":"2019","genres":["комедия","криминал"],"rating":8.561,"votes":550958,"desc":"Мелкий воришка Винни и его друзья живут в английской глубинке и ежедневно промышляют нелегальными делами, приносящими небольшой доход. Все меняется, когда компания переходит дорогу местному криминальному авторитету.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/c36f8a5f-bab5-46e0-8a48-1ea9d937dc82/600x900","url":"https://www.kinopoisk.ru/series/1236393/","country":["Великобритания"],"director":["Ричард Стоддард","Джон Райт","Джон Хардвик","Джордж Кэйн"],"cast":["Джозеф Гилган","Райан Сэмпсон","Аарон Хеффернан","Мишель Кигэн"],"duration":null,"note":"","posterFile":"posters/1236393.webp","shortDesc":"Мелкий воришка Винни и его друзья живут в английской глубинке и ежедневно промышляют нелегальными делами, приносящими…"},{"id":"415663","kind":"film","type":"Movie","title":"Дориан Грей","original":"Dorian Gray","year":"2009","genres":["фэнтези","триллер","драма"],"rating":6.898,"votes":274366,"desc":"Молодой и невероятно красивый Дориан Грей приезжает в Лондон и попадает под влияние искателя приключений лорда Уоттона. Он внушил юноше, что секрет успеха и счастья Дориана - в его красоте, ведь она поможет получить все удовольствия мира. Дориан заключает сделку с Дьяволом. Юноша заказывает свой портрет, и теперь вся грязь его жизни, полной распутства и преступных страстей, будет пачкать и портить полотно, его же собственное лицо останется вечно юным и прекрасным. Проскитавшись по свету в поисках наслаждений 25 лет, Дориан возвращается на родину. Захваченный врасплох сильными чувствами, он впервые понял ценность взаимной любви. Но на пути к счастью железной преградой встало темное и загадочное прошлое Дориана...","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/37ccfd86-d1f2-4b79-8a77-c5fa8ef176c2/600x900","url":"https://www.kinopoisk.ru/film/415663/","country":["Великобритания"],"director":["Оливер Паркер"],"cast":["Бен Барнс","Колин Фёрт","Бен Чаплин","Ребекка Холл"],"duration":112,"note":"","posterFile":"posters/415663.webp","shortDesc":"Молодой и невероятно красивый Дориан Грей приезжает в Лондон и попадает под влияние искателя приключений лорда…"},{"id":"102343","kind":"film","type":"Movie","title":"Хостел","original":"Hostel","year":"2005","genres":["ужасы","триллер","детектив"],"rating":6.161,"votes":76887,"desc":"Отправившись в секс-тур по Европе, два американских студента и их отмороженный исландский попутчик узнают, что самая сладкая клубничка и самый безбашенный экстрим поджидают их в старушке Братиславе, где восточноевропейские красотки готовы чуть ли ни даром исполнить все желания горячих янки! Вскоре перед туристами гостеприимно распахивает двери отель их грез. Но у любых развлечений есть своя цена, и в этом заведении прайс-лист написан кровью! Сюда часто наведываются любители совсем других забав, и когда они достают свои инструменты, самые больные фантазии меркнут перед их хирургическим мастерством.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/87769e39-42f0-4c18-be89-caf538ff3d1c/600x900","url":"https://www.kinopoisk.ru/film/102343/","country":["США","Чехия"],"director":["Элай Рот"],"cast":["Джей Эрнандес","Дерек Ричардсон","Эйтор Гудйонссон","Барбара Неделякова"],"duration":94,"note":"","posterFile":"posters/102343.webp","shortDesc":"Отправившись в секс-тур по Европе, два американских студента и их отмороженный исландский попутчик узнают, что самая…"},{"id":"5041149","kind":"film","type":"Movie","title":"Соль","original":"Sol","year":"2022","genres":["документальный"],"rating":null,"votes":0,"desc":"В стране пугающими темпами растет популярность дешевого синтетического наркотика — мефедрона. Авторы фильма прольют свет на новые формы наркоторговли, соберут портрет потребителя и продемонстрируют, как его образ романтизируют в современных медиа среди молодежи.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/f000c3a6-a0c5-4bc1-b467-99c1fe1bed91/600x900","url":"https://www.kinopoisk.ru/film/5041149/","country":["Казахстан","Россия"],"director":["Ерлик Агжанов"],"cast":[],"duration":42,"note":"Документальный фильм; добавлен по ссылке.","posterFile":"posters/5041149.webp","shortDesc":"В стране пугающими темпами растет популярность дешевого синтетического наркотика — мефедрона."},{"id":"316376","kind":"film","type":"Movie","title":"На Западном фронте без перемен","original":"Im Westen nichts Neues","year":"2022","genres":["военный","боевик","драма","история"],"rating":7.624,"votes":116460,"desc":"Германская империя, 1917 год. Преисполненные патриотизмом 19-летний Пауль Боймер и его друзья-одноклассники отправляются добровольцами на фронт, где им предстоит испытать на себе ужасы Первой мировой войны.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/a56903f1-66bd-472d-bba0-05854afbfdae/600x900","url":"https://www.kinopoisk.ru/film/316376/","country":["Германия","США","Великобритания"],"director":["Эдвард Бергер"],"cast":["Феликс Каммерер","Альбрехт Шух","Аарон Хилмер","Мориц Клаус"],"duration":148,"note":"","posterFile":"posters/316376.webp","shortDesc":"Германская империя, 1917 год. Преисполненные патриотизмом 19-летний Пауль Боймер и его друзья-одноклассники…"},{"id":"1283945","kind":"film","type":"Movie","title":"Война будущего","original":"The Tomorrow War","year":"2021","genres":["фантастика","боевик","ужасы"],"rating":6.366,"votes":132924,"desc":"Декабрь 2022 года. Во время финала чемпионата мира по футболу в Катаре на поле высаживается десант из будущего. Прибывшие заявляют, что через 30 лет Земля подвергнется инопланетному вторжению, и, если люди настоящего не помогут людям будущего, то человечество прекратит существование. Так начинается принудительная отправка граждан на войну, с которой возвращаются только 30%. Через некоторое время приходит очередь и Дэна — бывшего военного, а ныне школьного учителя и заботливого отца. После короткого инструктажа его группу посылают на задание, но из-за технической ошибки высадка происходит не в том месте — на крыше дома в полуразрушенном городе, который вскоре подвергнется бомбардировке.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/476208b8-1c59-4ecf-98b8-1cebd685281a/600x900","url":"https://www.kinopoisk.ru/film/1283945/","country":["США"],"director":["Крис МакКей"],"cast":["Крис Пратт","Ивонн Страховски","Дж.К. Симмонс","Бетти Гилпин"],"duration":138,"note":"","posterFile":"posters/1283945.webp","shortDesc":"Декабрь 2022 года. Во время финала чемпионата мира по футболу в Катаре на поле высаживается десант из будущего."},{"id":"1074242","kind":"film","type":"Movie","title":"Искусство самообороны","original":"The Art of Self-Defense","year":"2018","genres":["спорт","драма","триллер","комедия"],"rating":6.714,"votes":24027,"desc":"Стеснительный 35-летний бухгалтер с женственным именем Кэйси Дэвис как-то ночью отправляется за собачьим кормом. По дороге на него совершают нападение неизвестные на мотоциклах и сильно избивают, да так, что парень несколько дней вынужден пролежать в больнице. Встав на ноги, Кэйси отправляется покупать пистолет, и пока бумаги на огнестрельное оружие проходят одобрение, решает записаться в секцию карате. Там нерешительного парня радушно привечает брутальный сэнсэй, а новый товарищ обещает, что спорт изменит его жизнь.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/8aff94d9-0fcb-433a-998f-49bf4f797219/600x900","url":"https://www.kinopoisk.ru/film/1074242/","country":["США"],"director":["Райли Стернс"],"cast":["Джесси Айзенберг","Алессандро Нивола","Имоджен Путс","Стив Терада"],"duration":104,"note":"","posterFile":"posters/1074242.webp","shortDesc":"Стеснительный 35-летний бухгалтер с женственным именем Кэйси Дэвис как-то ночью отправляется за собачьим кормом."},{"id":"596125","kind":"film","type":"Movie","title":"Гонка","original":"Rush","year":"2013","genres":["спорт","драма","биография"],"rating":8.141,"votes":494989,"desc":"1970-е. Два непримиримых соперника в гонках «Формула-1» — обаятельный плейбой-англичанин Джеймс Хант и дисциплинированный перфекционист-австриец Ники Лауда — доводят себя до предела физической и психологической выносливости ради победы. Каждый из них стремится быть первым, а ошибка на трассе может стоить гонщикам жизни.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/2bf5ff35-e2d6-4e3e-8b02-c42526187d4f/600x900","url":"https://www.kinopoisk.ru/film/596125/","country":["Великобритания","США"],"director":["Рон Ховард"],"cast":["Крис Хемсворт","Даниэль Брюль","Оливия Уайлд","Александра Мария Лара"],"duration":123,"note":"","posterFile":"posters/596125.webp","shortDesc":"1970-е. Два непримиримых соперника в гонках «Формула-1» — обаятельный плейбой-англичанин Джеймс Хант и…"},{"id":"452973","kind":"series","type":"TVSeries","title":"Гуррен-Лаганн","original":"Tengen toppa gurren lagann","year":"2007","genres":["аниме","мультфильм","фантастика","боевик","драма","комедия"],"rating":8.47,"votes":56965,"desc":"Сотни лет люди живут в глубоких пещерах, в постоянном страхе перед землетрясениями и обвалами. В одной из таких подземных деревень живет мальчик Симон и его духовный наставник — парень Камина. Камина верит, что наверху есть другой мир, без стен и потолков, его мечта — попасть туда. Но мечты остаются пустыми фантазиями, пока в один прекрасный день Симон случайно не находит сверло, оказавшееся ключом от странного железного лица в толще земли. В этот же день потолок пещеры рушится. Так начинается приключение Симона, Камины и их компаньонов в новом мире под открытым небом огромной вселенной.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/95d484f6-e601-47d3-b1c3-d03c886802be/600x900","url":"https://www.kinopoisk.ru/series/452973/","country":["Япония"],"director":["Хироюки Имаиси","Хироси Куримото","Масахико Оцука","Хироси Икэтоми"],"cast":["Кана Асуми","Юкари Фукуи","Нобуюки Хияма","Марина Иноуэ"],"duration":null,"note":"","posterFile":"posters/452973.webp","shortDesc":"Сотни лет люди живут в глубоких пещерах, в постоянном страхе перед землетрясениями и обвалами."},{"id":"5258557","kind":"series","type":"TVSeries","title":"Монолог фармацевта","original":"Kusuriya no Hitorigoto","year":"2023","genres":["аниме","мультфильм","драма","детектив"],"rating":9.068,"votes":233028,"desc":"Древний Китай. 17-летнюю Маомао, дочь фармацевта, похищают и в качестве служанки продают в императорский дворец. Однажды она узнаёт, что двух младенцев императора поразил серьёзный недуг. Обладая опытом и знаниями в фармацевтике, Маомао решает тайно разузнать детали и попытаться помочь.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10835644/9ab25e4f-f296-42e0-b78e-fcec01fe05be/600x900","url":"https://www.kinopoisk.ru/series/5258557/","country":["Япония"],"director":["Норихиро Наганума","Акинори Фудэсака","Ватару Накагава","Дзюн Овада"],"cast":["Аои Юки","Такэо Оцука","Кацуюки Конъиси","Ацуми Танэдзаки"],"duration":null,"note":"","posterFile":"posters/5258557.webp","shortDesc":"Древний Китай. 17-летнюю Маомао, дочь фармацевта, похищают и в качестве служанки продают в императорский дворец."},{"id":"4395191","kind":"series","type":"TVSeries","title":"Девочка, которая видит","original":"Mieruko-chan","year":"2021","genres":["аниме","мультфильм","комедия","ужасы","фэнтези"],"rating":7.025,"votes":9193,"desc":"Мико — самая обычная старшеклассница, которая внезапно начинает видеть ужасных и отвратительных монстров. Хотя девушка очень напугана, она решает делать вид, что ничего не происходит, чтобы уберечь себя и свою подругу Хану от опасности.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/094269db-7bc3-412d-82f8-fef022a5f9fc/600x900","url":"https://www.kinopoisk.ru/series/4395191/","country":["Япония"],"director":["Юки Огава"],"cast":["Аянэ Сакура","Сора Амамия","Каэдэ Хондо","Юмири Ханамори"],"duration":null,"note":"","posterFile":"posters/4395191.webp","shortDesc":"Мико — самая обычная старшеклассница, которая внезапно начинает видеть ужасных и отвратительных монстров."},{"id":"13830832","kind":"series","type":"TVSeries","title":"Управление воспоминаниями","original":"Ji yi guan li ju","year":"2026","genres":["мультфильм","фантастика","боевик"],"rating":8.291,"votes":667,"desc":"После одного события жизнь Гуань Чао разделилась на до и после. Не в силах смириться, парень стал одержим идеей активировать временную пушку и всё исправить. Кроме того, в его памяти образовалась аномалия — навязчивый образ, который мешает ему восстановиться после психологической травмы. Чтобы вернуться к реальности, Гуань Чао вынужден объединиться с администраторами загадочного Бюро, очищающими воспоминания от багов.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/d26835b2-6ef2-4197-8d6c-d4fb3c9a8b47/600x900","url":"https://www.kinopoisk.ru/series/13830832/","country":["Китай"],"director":["Ли Шуюй","Лю Вэньюй"],"cast":["Мо Лин","Hou Da","Rantu","Xu Yuan"],"duration":null,"note":"","posterFile":"posters/13830832.webp","shortDesc":"После одного события жизнь Гуань Чао разделилась на до и после."},{"id":"957887","kind":"film","type":"Movie","title":"Клаус","original":"Klaus","year":"2019","genres":["мультфильм","семейный","комедия","приключения"],"rating":8.669,"votes":208694,"desc":"Владелец почтовой империи, чтобы научить ленивого отпрыска по имени Джеспер уму-разуму, отправляет его на крайний север в город Смиренсбург. Тот должен организовать там почтовое отделение и за год обработать не менее 6000 писем. Прибыв на место, парень оказывается в зоне боевых действий: два семейных клана, так уж исторически сложилось, питают взаимную ненависть и свято чтут многовековую традицию при любой возможности мутузить друг друга и делать пакости. Уже практически отчаявшись, Джеспер посещает лесного отшельника по имени Клаус, и их знакомство положит начало удивительным событиям.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/279f9f19-6a29-4fae-935e-54ddf80c653b/600x900","url":"https://www.kinopoisk.ru/film/957887/","country":["Испания","Великобритания","США","Австрия","Канада","Франция"],"director":["Серхио Паблос","Карлос Мартинес Лопес"],"cast":["Джейсон Шварцман","Дж.К. Симмонс","Джоан Кьюсак","Рашида Джонс"],"duration":96,"note":"Опознан по кадрам: старик Клаус; в ролике — «Почтальон отправил детей учиться в школу».","posterFile":"posters/957887.webp","shortDesc":"Владелец почтовой империи, чтобы научить ленивого отпрыска по имени Джеспер уму-разуму, отправляет его на крайний…"},{"id":"843221","kind":"series","type":"TVSeries","title":"Паразит: Учение о жизни","original":"Kiseijuu: Sei no Kakuritsu","year":"2014","genres":["аниме","мультфильм","ужасы","драма","фантастика"],"rating":8.181,"votes":205630,"desc":"Паразиты — создания, живущие за счёт своего носителя. Обладают совершенно нечеловеческой силой. Посланные небом, они должны проникать в мозг человека для полной власти над носителем. Но кому как повезёт. Именно неудача одного паразита спасает жизнь школьника Синъити Идзуми. Но и эта же неудача делает его носителем этого загадочного существа, обрекая Синъити на постоянную борьбу за выживание с другими, более сильными паразитами.","poster":"https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/61f55be4-9ae3-433c-8f10-9ba043a586b0/600x900","url":"https://www.kinopoisk.ru/series/843221/","country":["Япония"],"director":["Кэнъити Симидзу","Юки Инаба","Кэнъити Кавамура","Митита Сираиси"],"cast":["Нобунага Симадзаки","Ая Хирано","Масаки Аидзава","Такая Аояги"],"duration":null,"note":"Опознан по кадрам: белые паразиты; в ролике — «Уборщик оказался монстром».","posterFile":"posters/843221.webp","shortDesc":"Паразиты — создания, живущие за счёт своего носителя. Обладают совершенно нечеловеческой силой."}];
 
@@ -663,6 +852,7 @@ const DATA = [{"id":"7518867","kind":"film","type":"Movie","title":"Настро
   const grid = document.getElementById('grid');
   const empty = document.getElementById('empty');
   const countLabel = document.getElementById('countLabel');
+  const watchedCountEl = document.getElementById('watchedCount');
   const searchInput = document.getElementById('searchInput');
   const sortSelect = document.getElementById('sortSelect');
   const randomBtn = document.getElementById('randomBtn');
@@ -680,17 +870,59 @@ const DATA = [{"id":"7518867","kind":"film","type":"Movie","title":"Настро
   const mPoster = document.getElementById('mPoster');
   const mLink = document.getElementById('mLink');
   const mEyebrow = document.getElementById('mEyebrow');
+  const mWatch = document.getElementById('mWatch');
+  const authModal = document.getElementById('authModal');
+  const authInput = document.getElementById('authInput');
+  const authError = document.getElementById('authError');
+  const authOk = document.getElementById('authOk');
+  const authCancel = document.getElementById('authCancel');
+  const watchModal = document.getElementById('watchModal');
+  const wTitle = document.getElementById('wTitle');
+  const wOrig = document.getElementById('wOrig');
+  const wKp = document.getElementById('wKp');
+  const wScale = document.getElementById('wScale');
+  const wHint = document.getElementById('wHint');
+  const wSave = document.getElementById('wSave');
+  const wRemove = document.getElementById('wRemove');
+  const wCancel = document.getElementById('wCancel');
+  const syncModal = document.getElementById('syncModal');
+  const syncToken = document.getElementById('syncToken');
+  const syncStatus = document.getElementById('syncStatus');
+  const syncSave = document.getElementById('syncSave');
+  const syncClear = document.getElementById('syncClear');
+  const syncCancel = document.getElementById('syncCancel');
+  const syncOpen = document.getElementById('syncOpen');
+  const syncState = document.getElementById('syncState');
+  const toast = document.getElementById('toast');
   const total = DATA.length;
   const state = { filter: 'all', q: '', sort: 'year' };
   let current = DATA.slice();
   let lastPick = null;
   let lastFocus = null;
+
+  const ACCESS_CODE = '1212';
+  const LS_WATCH = 'polka:watched';
+  const LS_TOKEN = 'polka:gh-token';
+  const SS_UNLOCK = 'polka:unlocked';
+  const REPO = 'DmitryBylatov/movies';
+  const BRANCH = 'main';
+  const WATCHED_PATH = 'data/watched.json';
+  const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/' + WATCHED_PATH;
+  const API_CONTENTS = 'https://api.github.com/repos/' + REPO + '/contents/' + WATCHED_PATH;
+  const API_REPO = 'https://api.github.com/repos/' + REPO;
+  const initialWatched = loadWatchedState();
+  let watched = initialWatched.items;
+  let deleted = initialWatched.deleted;
+  let authResolve = null;
+  let ratingTarget = null;
+  let selectedRating = 0;
+  let toastTimer = 0;
+
   const category = (f) => {
     if (f.genres.some((g) => /аниме/i.test(g))) return 'anime';
     if (f.genres.some((g) => /мультфильм|анимац/i.test(g))) return 'cartoon';
     return f.kind === 'series' ? 'series' : 'film';
   };
-
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtRating = (r) => (r == null ? null : Number(r).toFixed(1).replace('.', ','));
   const plural = (n, forms) => {
@@ -714,17 +946,71 @@ const DATA = [{"id":"7518867","kind":"film","type":"Movie","title":"Настро
   };
   const haystack = (f) => [f.title, f.original, f.note, f.genres.join(' '), f.country.join(' '), f.director.join(' '), f.cast.join(' ')].join(' ').toLowerCase();
 
+  function getStore(kind) {
+    try {
+      return kind === 'session' ? window.sessionStorage : window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+  function readStore(kind, key) {
+    const store = getStore(kind);
+    if (!store) return null;
+    try { return store.getItem(key); } catch { return null; }
+  }
+  function writeStore(kind, key, value) {
+    const store = getStore(kind);
+    if (!store) return false;
+    try { store.setItem(key, value); return true; } catch { return false; }
+  }
+  function removeStore(kind, key) {
+    const store = getStore(kind);
+    if (!store) return;
+    try { store.removeItem(key); } catch {}
+  }
+  function safeParse(raw, fallback) {
+    try { const v = JSON.parse(raw); return v && typeof v === 'object' ? v : fallback; } catch { return fallback; }
+  }
+  function loadWatchedState() {
+    const obj = safeParse(readStore('local', LS_WATCH), {});
+    const items = {}, gone = {};
+    const source = obj.items && typeof obj.items === 'object' ? obj.items : obj;
+    for (const [id, item] of Object.entries(source)) {
+      if (item && typeof item.rating === 'number' && item.rating >= 1 && item.rating <= 10) {
+        items[id] = item;
+      }
+    }
+    if (obj.deleted && typeof obj.deleted === 'object') {
+      for (const [id, ts] of Object.entries(obj.deleted)) gone[id] = String(ts);
+    }
+    return { items, deleted: gone };
+  }
+  function saveWatchedLocal() {
+    writeStore('local', LS_WATCH, JSON.stringify({ items: watched, deleted }));
+  }
+  function watchedSize() { return Object.keys(watched).length; }
+  function getToken() { return readStore('local', LS_TOKEN) || ''; }
+  function isUnlocked() { return readStore('session', SS_UNLOCK) === '1'; }
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
+  }
+
   function posterMarkup(f, cls) {
     if (f.posterFile) {
       return '<div class="' + (cls || 'poster') + '">' +
         '<img src="' + esc(f.posterFile) + '" alt="Постер «' + esc(f.title) + '»" loading="lazy" decoding="async" onerror="this.closest(\'.poster\').classList.add(\'broken\');this.remove()">' +
         '<span class="kind">' + kindLabel(f) + '</span>' +
+        myRateMarkup(f) +
         ratingMarkup(f) +
       '</div>';
     }
     return '<div class="' + (cls || 'poster') + ' fallback">' +
       '<span class="ph"><small>без постера</small><strong>' + esc(f.title) + '</strong></span>' +
       '<span class="kind">' + kindLabel(f) + '</span>' +
+      myRateMarkup(f) +
       ratingMarkup(f) +
     '</div>';
   }
@@ -736,29 +1022,58 @@ const DATA = [{"id":"7518867","kind":"film","type":"Movie","title":"Настро
       : '<span class="rate none">КП —</span>';
   }
 
+  function myRateMarkup(f) {
+    const w = watched[f.id];
+    return w ? '<span class="my-rate"><i>МОЯ</i>' + w.rating + '</span>' : '';
+  }
+
   function cardMarkup(f) {
     const r = fmtRating(f.rating);
     const year = esc(f.year);
     const country = esc(f.country[0] || '');
     const genres = esc(f.genres.slice(0, 3).join(' · '));
     const orig = f.original && f.original.toLowerCase() !== f.title.toLowerCase() ? '<p class="orig">' + esc(f.original) + '</p>' : '';
-    return '<a class="card" href="' + esc(f.url) + '" target="_blank" rel="noopener" title="Открыть «' + esc(f.title) + '» на Кинопоиске">' +
-      posterMarkup(f) +
-      '<div class="card-body">' +
-        '<div class="card-meta"><span>' + year + '</span><span class="sep">·</span><span>' + country + '</span>' + (r ? '' : '<span class="sep">·</span><span>без оценки</span>') + '</div>' +
-        '<h3>' + esc(f.title) + '</h3>' +
-        orig +
-        '<p class="genres">' + genres + '</p>' +
-        '<p class="desc">' + esc(f.shortDesc || f.desc) + '</p>' +
-        '<span class="kp">Кинопоиск <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.1"/></svg></span>' +
-      '</div>' +
-    '</a>';
+    const w = watched[f.id];
+    const foot = '<div class="card-foot">' +
+      '<button class="watch-btn' + (w ? ' is-watched' : '') + '" type="button" data-id="' + esc(f.id) + '">' +
+        '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 6.4l3.1 3.1 5.9-6.8" stroke="currentColor" stroke-width="1.4"/></svg>' +
+        (w ? 'Изменить оценку' : 'Просмотрено') +
+      '</button>' +
+      (w ? '<span class="my-score">Моя <b>' + w.rating + '</b></span>' : '') +
+    '</div>';
+    return '<article class="card" data-id="' + esc(f.id) + '">' +
+      '<a class="card-link" href="' + esc(f.url) + '" target="_blank" rel="noopener" title="Открыть «' + esc(f.title) + '» на Кинопоиске">' +
+        posterMarkup(f) +
+        '<div class="card-body">' +
+          '<div class="card-meta"><span>' + year + '</span><span class="sep">·</span><span>' + country + '</span>' + (r ? '' : '<span class="sep">·</span><span>без оценки</span>') + '</div>' +
+          '<h3>' + esc(f.title) + '</h3>' +
+          orig +
+          '<p class="genres">' + genres + '</p>' +
+          '<p class="desc">' + esc(f.shortDesc || f.desc) + '</p>' +
+          '<span class="kp">Кинопоиск <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.1"/></svg></span>' +
+        '</div>' +
+      '</a>' +
+      foot +
+    '</article>';
+  }
+
+  function updateSortLabels() {
+    const ratingOpt = sortSelect.querySelector('option[value="rating"]');
+    const addedOpt = sortSelect.querySelector('option[value="added"]');
+    if (!ratingOpt || !addedOpt) return;
+    ratingOpt.textContent = state.filter === 'watched' ? 'По моей оценке' : 'По оценке';
+    addedOpt.textContent = state.filter === 'watched' ? 'Сначала оценённые' : 'Как в подборке';
   }
 
   function apply() {
     const q = state.q.trim().toLowerCase();
     current = DATA.filter((f) => {
-      if (state.filter !== 'all' && category(f) !== state.filter) return false;
+      if (state.filter === 'watched') {
+        if (!watched[f.id]) return false;
+      } else {
+        if (watched[f.id]) return false;
+        if (state.filter !== 'all' && category(f) !== state.filter) return false;
+      }
       if (q && haystack(f).indexOf(q) === -1) return false;
       return true;
     });
@@ -766,24 +1081,303 @@ const DATA = [{"id":"7518867","kind":"film","type":"Movie","title":"Настро
     if (state.sort === 'year') {
       current.sort((a, b) => Number(b.year) - Number(a.year) || (b.rating || 0) - (a.rating || 0));
     } else if (state.sort === 'rating') {
-      current.sort((a, b) => (b.rating == null ? -1 : b.rating) - (a.rating == null ? -1 : a.rating) || Number(b.year) - Number(a.year));
+      current.sort((a, b) => {
+        const av = state.filter === 'watched' ? (watched[a.id]?.rating || 0) : (a.rating == null ? -1 : a.rating);
+        const bv = state.filter === 'watched' ? (watched[b.id]?.rating || 0) : (b.rating == null ? -1 : b.rating);
+        return bv - av || Number(b.year) - Number(a.year);
+      });
     } else if (state.sort === 'title') {
       current.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+    } else if (state.sort === 'added' && state.filter === 'watched') {
+      current.sort((a, b) => (watched[b.id]?.updatedAt || '').localeCompare(watched[a.id]?.updatedAt || ''));
     }
 
     grid.innerHTML = current.map(cardMarkup).join('');
     empty.hidden = current.length !== 0;
     grid.hidden = current.length === 0;
 
-    const label = (state.q.trim() || state.filter !== 'all')
-      ? 'Показано ' + current.length + ' из ' + total
-      : total + ' ' + plural(total, ['название', 'названия', 'названий']);
+    if (!current.length) {
+      empty.querySelector('p').textContent = state.filter === 'watched' && watchedSize() === 0
+        ? 'Пока ничего не просмотрено.'
+        : 'Ничего не нашлось.';
+      resetBtn.textContent = state.filter === 'watched' && watchedSize() === 0
+        ? 'Показать всю коллекцию'
+        : 'Сбросить фильтры';
+    }
+
+    let label;
+    if (state.filter === 'watched') {
+      label = q ? 'Просмотрено ' + current.length + ' из ' + watchedSize() : 'Просмотрено ' + current.length;
+    } else if (q || state.filter !== 'all') {
+      label = 'Показано ' + current.length + ' из ' + total;
+    } else {
+      label = total + ' ' + plural(total, ['название', 'названия', 'названий']);
+    }
     countLabel.textContent = label;
+    watchedCountEl.textContent = String(watchedSize());
+    updateSortLabels();
+  }
+
+  function openDialog(el) {
+    lastFocus = document.activeElement;
+    el.hidden = false;
+    document.body.classList.add('locked');
+    const btn = el.querySelector('.close');
+    if (btn) btn.focus();
+  }
+
+  function closeDialog(el) {
+    if (el.hidden) return;
+    el.hidden = true;
+    if (!document.querySelector('.modal:not([hidden])')) {
+      document.body.classList.remove('locked');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+  }
+
+  function ensureUnlocked() {
+    if (isUnlocked()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      authResolve = resolve;
+      authInput.value = '';
+      authError.hidden = true;
+      openDialog(authModal);
+      setTimeout(() => authInput.focus(), 60);
+    });
+  }
+
+  function resolveAuth(ok) {
+    const resolve = authResolve;
+    authResolve = null;
+    closeDialog(authModal);
+    if (resolve) resolve(ok);
+  }
+
+  function submitAuth() {
+    if (authInput.value.trim() === ACCESS_CODE) {
+      writeStore('session', SS_UNLOCK, '1');
+      resolveAuth(true);
+      return;
+    }
+    authError.hidden = false;
+    authInput.value = '';
+    authInput.focus();
+  }
+
+  function openRating(id) {
+    const f = DATA.find((x) => x.id === id);
+    if (!f) return;
+    ratingTarget = f;
+    const w = watched[f.id];
+    selectedRating = w ? w.rating : 0;
+    wTitle.textContent = f.title;
+    wOrig.textContent = f.original && f.original.toLowerCase() !== f.title.toLowerCase() ? f.original : '';
+    wOrig.hidden = !wOrig.textContent;
+    wKp.textContent = f.rating != null ? 'Кинопоиск: ' + fmtRating(f.rating) : 'На Кинопоиске пока без оценки';
+    wScale.innerHTML = Array.from({ length: 10 }, (_, i) => {
+      const v = i + 1;
+      const on = selectedRating === v;
+      return '<button type="button" data-v="' + v + '" class="' + (on ? 'is-on' : '') + '" aria-label="Оценка ' + v + '" aria-pressed="' + on + '">' + v + '</button>';
+    }).join('');
+    wSave.disabled = !selectedRating;
+    wRemove.hidden = !w;
+    wHint.textContent = w
+      ? 'Твоя оценка: ' + w.rating + '. Можно изменить.'
+      : 'Поставь оценку от 1 до 10 — она сохранится только у тебя.';
+    openDialog(watchModal);
+    setTimeout(() => {
+      const el = wScale.querySelector('.is-on') || wScale.querySelector('button');
+      if (el) el.focus();
+    }, 60);
+  }
+
+  async function syncWatched() {
+    const token = getToken();
+    if (!token) {
+      showToast('Сохранено на этом устройстве. Для синхронизации добавь токен в настройках.');
+      updateSyncState();
+      return;
+    }
+    try {
+      const ok = await pushRemote();
+      showToast(ok ? 'Сохранено и синхронизировано с GitHub' : 'Сохранено локально. GitHub не принял изменения.');
+    } catch (e) {
+      showToast('Сохранено локально. Ошибка синхронизации.');
+    }
+    updateSyncState();
+  }
+
+  function ghHeaders(token) {
+    return {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+  }
+
+  function toBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+
+  async function pushRemote() {
+    const token = getToken();
+    if (!token) return false;
+    let content = toBase64(JSON.stringify({ updatedAt: new Date().toISOString(), items: watched, deleted }, null, 1));
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let sha = null;
+      const info = await fetch(API_CONTENTS + '?ref=' + encodeURIComponent(BRANCH), {
+        headers: ghHeaders(token),
+        cache: 'no-store',
+      });
+      if (info.ok) {
+        const j = await info.json();
+        sha = j.sha;
+      } else if (info.status !== 404) {
+        throw new Error('GitHub read ' + info.status);
+      }
+      const put = await fetch(API_CONTENTS, {
+        method: 'PUT',
+        headers: { ...ghHeaders(token), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: 'Update watched list',
+          content,
+          sha,
+          branch: BRANCH,
+        }),
+      });
+      if (put.ok) return true;
+      if (put.status === 409 || put.status === 422) {
+        await loadRemote(true);
+        content = toBase64(JSON.stringify({ updatedAt: new Date().toISOString(), items: watched, deleted }, null, 1));
+        continue;
+      }
+      throw new Error('GitHub write ' + put.status);
+    }
+    return false;
+  }
+
+  async function loadRemote(silent) {
+    try {
+      const res = await fetch(RAW_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return false;
+      const j = await res.json();
+      const items = j && j.items ? j.items : j;
+      const gone = j && j.deleted && typeof j.deleted === 'object' ? j.deleted : {};
+      if (!items || typeof items !== 'object') return false;
+      let changed = false;
+      for (const [id, ts] of Object.entries(gone)) {
+        const stamp = String(ts || '');
+        if (!stamp) continue;
+        if (!watched[id] || (watched[id].updatedAt || '') <= stamp) {
+          if (watched[id]) { delete watched[id]; changed = true; }
+          if (!deleted[id] || stamp > deleted[id]) { deleted[id] = stamp; changed = true; }
+        }
+      }
+      for (const [id, item] of Object.entries(items)) {
+        if (!item || typeof item.rating !== 'number') continue;
+        if (deleted[id] && deleted[id] >= (item.updatedAt || '')) continue;
+        const old = watched[id];
+        if (!old || (item.updatedAt || '') > (old.updatedAt || '')) {
+          watched[id] = item;
+          delete deleted[id];
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveWatchedLocal();
+        apply();
+      }
+      return true;
+    } catch (e) {
+      if (!silent) console.warn('Watched sync read failed', e);
+      return false;
+    }
+  }
+
+  function updateSyncState() {
+    const has = !!getToken();
+    syncState.textContent = has ? 'GitHub' : 'локально';
+    syncState.classList.toggle('is-on', has);
+    if (!syncModal.hidden) {
+      syncStatus.textContent = has
+        ? 'Токен сохранён. Изменения уходят в GitHub.'
+        : 'Токен не задан — изменения сохраняются только в этом браузере.';
+    }
+  }
+
+  function openSync() {
+    syncToken.value = '';
+    openDialog(syncModal);
+    updateSyncState();
+    setTimeout(() => syncToken.focus(), 60);
+  }
+
+  function fillModal(f, isRandom) {
+    mEyebrow.textContent = isRandom ? 'Случайный выбор' : 'Из коллекции';
+    mTitle.textContent = f.title;
+    mOrig.textContent = f.original && f.original.toLowerCase() !== f.title.toLowerCase() ? f.original : '';
+    mOrig.hidden = !mOrig.textContent;
+    mNote.textContent = f.note || '';
+    mNote.hidden = !f.note;
+    mDesc.textContent = f.desc || 'Описание пока не добавлено.';
+    mWatch.dataset.id = f.id;
+    mWatch.textContent = watched[f.id] ? 'Изменить оценку' : 'Просмотрено';
+
+    mPoster.innerHTML = posterMarkup(f);
+
+    const r = fmtRating(f.rating);
+    const meta = [];
+    meta.push('<span>' + esc(f.year) + '</span>');
+    if (f.country.length) meta.push('<span class="sep">·</span><span>' + esc(f.country.slice(0, 2).join(', ')) + '</span>');
+    if (f.duration) meta.push('<span class="sep">·</span><span>' + duration(f.duration) + '</span>');
+    if (f.genres.length) meta.push('<span class="sep">·</span><span>' + esc(f.genres.slice(0, 3).join(', ')) + '</span>');
+    if (r) {
+      const votes = f.votes ? new Intl.NumberFormat('ru-RU').format(f.votes) : '';
+      meta.push('<span class="sep">·</span><span class="m-rate">' + r + '</span><span class="sep">·</span><span>' + votes + ' ' + plural(f.votes, ['оценка', 'оценки', 'оценок']) + ' на КП</span>');
+    } else {
+      meta.push('<span class="sep">·</span><span>без оценки на Кинопоиске</span>');
+    }
+    if (watched[f.id]) meta.push('<span class="sep">·</span><span class="m-rate">Моя ' + watched[f.id].rating + '</span>');
+    mMeta.innerHTML = meta.join('');
+
+    const rows = [];
+    if (f.director.length) rows.push(['Режиссёр', f.director.join(', ')]);
+    if (f.cast.length) rows.push(['В ролях', f.cast.slice(0, 4).join(', ')]);
+    if (f.country.length) rows.push(['Страна', f.country.join(', ')]);
+    rows.push(['Тип', kindLabel(f)]);
+    mCredits.innerHTML = rows.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('');
+    mLink.href = f.url;
+  }
+
+  function pickRandom() {
+    const pool = current;
+    if (!pool.length) {
+      showToast(state.filter === 'watched' ? 'Пока ничего не просмотрено.' : 'Нет произведений для выбора.');
+      return;
+    }
+    let f = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1) {
+      let guard = 0;
+      while (f.id === lastPick && guard++ < 12) f = pool[Math.floor(Math.random() * pool.length)];
+    }
+    lastPick = f.id;
+    fillModal(f, true);
+    openDialog(modal);
   }
 
   document.querySelectorAll('.filter').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.filter = btn.dataset.filter;
+    btn.addEventListener('click', async () => {
+      const next = btn.dataset.filter;
+      if (next === 'watched') {
+        const ok = await ensureUnlocked();
+        if (!ok) return;
+      }
+      state.filter = next;
       document.querySelectorAll('.filter').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       apply();
     });
@@ -805,77 +1399,137 @@ const DATA = [{"id":"7518867","kind":"film","type":"Movie","title":"Настро
     searchInput.focus();
   });
 
-  function fillModal(f, isRandom) {
-    mEyebrow.textContent = isRandom ? 'Случайный выбор' : 'Из коллекции';
-    mTitle.textContent = f.title;
-    mOrig.textContent = f.original && f.original.toLowerCase() !== f.title.toLowerCase() ? f.original : '';
-    mOrig.hidden = !mOrig.textContent;
-    mNote.textContent = f.note || '';
-    mNote.hidden = !f.note;
-    mDesc.textContent = f.desc || 'Описание пока не добавлено.';
+  grid.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.watch-btn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ok = await ensureUnlocked();
+    if (!ok) return;
+    openRating(btn.dataset.id);
+  });
 
-    mPoster.innerHTML = posterMarkup(f);
+  mWatch.addEventListener('click', async () => {
+    const id = mWatch.dataset.id;
+    if (!id) return;
+    const ok = await ensureUnlocked();
+    if (!ok) return;
+    closeDialog(modal);
+    openRating(id);
+  });
 
-    const r = fmtRating(f.rating);
-    const meta = [];
-    meta.push('<span>' + esc(f.year) + '</span>');
-    if (f.country.length) meta.push('<span class="sep">·</span><span>' + esc(f.country.slice(0, 2).join(', ')) + '</span>');
-    if (f.duration) meta.push('<span class="sep">·</span><span>' + duration(f.duration) + '</span>');
-    if (f.genres.length) meta.push('<span class="sep">·</span><span>' + esc(f.genres.slice(0, 3).join(', ')) + '</span>');
-    if (r) {
-      const votes = f.votes ? new Intl.NumberFormat('ru-RU').format(f.votes) : '';
-      meta.push('<span class="sep">·</span><span class="m-rate">' + r + '</span><span class="sep">·</span><span>' + votes + ' ' + plural(f.votes, ['оценка', 'оценки', 'оценок']) + ' на КП</span>');
-    } else {
-      meta.push('<span class="sep">·</span><span>без оценки на Кинопоиске</span>');
+  authOk.addEventListener('click', submitAuth);
+  authInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitAuth(); }
+  });
+  authCancel.addEventListener('click', () => resolveAuth(false));
+
+  wScale.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-v]');
+    if (!btn) return;
+    selectedRating = Number(btn.dataset.v);
+    wScale.querySelectorAll('button').forEach((b) => {
+      const on = Number(b.dataset.v) === selectedRating;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    wSave.disabled = false;
+  });
+
+  wSave.addEventListener('click', async () => {
+    if (!ratingTarget || !selectedRating) return;
+    const id = ratingTarget.id;
+    delete deleted[id];
+    watched[id] = { rating: selectedRating, updatedAt: new Date().toISOString() };
+    saveWatchedLocal();
+    closeDialog(watchModal);
+    ratingTarget = null;
+    apply();
+    showToast('Оценка сохранена');
+    await syncWatched();
+  });
+
+  wRemove.addEventListener('click', async () => {
+    if (!ratingTarget) return;
+    const id = ratingTarget.id;
+    deleted[id] = new Date().toISOString();
+    delete watched[id];
+    saveWatchedLocal();
+    closeDialog(watchModal);
+    ratingTarget = null;
+    apply();
+    showToast('Убрано из просмотренных');
+    await syncWatched();
+  });
+
+  wCancel.addEventListener('click', () => { ratingTarget = null; closeDialog(watchModal); });
+
+  closeBtn.addEventListener('click', () => closeDialog(modal));
+  modal.querySelector('[data-close]').addEventListener('click', () => closeDialog(modal));
+  [authModal, watchModal, syncModal].forEach((el) => {
+    el.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (el === authModal) resolveAuth(false);
+        else if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
+        else closeDialog(syncModal);
+      });
+    });
+  });
+
+  syncOpen.addEventListener('click', (e) => { e.preventDefault(); openSync(); });
+  syncCancel.addEventListener('click', () => closeDialog(syncModal));
+  syncClear.addEventListener('click', () => {
+    removeStore('local', LS_TOKEN);
+    syncToken.value = '';
+    updateSyncState();
+    syncStatus.textContent = 'Токен удалён. Изменения сохраняются локально.';
+  });
+  syncSave.addEventListener('click', async () => {
+    const token = syncToken.value.trim();
+    if (!token) { syncStatus.textContent = 'Вставь токен.'; return; }
+    syncStatus.textContent = 'Проверяю доступ…';
+    try {
+      const res = await fetch(API_REPO, { headers: ghHeaders(token), cache: 'no-store' });
+      if (!res.ok) {
+        syncStatus.textContent = res.status === 401
+          ? 'Токен не подошёл.'
+          : 'Нет доступа к репозиторию. Проверь права Contents: Read and write.';
+        return;
+      }
+      if (!writeStore('local', LS_TOKEN, token)) {
+        syncStatus.textContent = 'Браузер не разрешил сохранить токен.';
+        return;
+      }
+      syncToken.value = '';
+      updateSyncState();
+      syncStatus.textContent = 'Токен сохранён. Синхронизирую…';
+      await loadRemote(true);
+      const ok = await pushRemote();
+      updateSyncState();
+      syncStatus.textContent = ok
+        ? 'Готово: токен сохранён, данные синхронизированы.'
+        : 'Токен сохранён, но записать данные не удалось.';
+    } catch (e) {
+      syncStatus.textContent = 'Ошибка сети. Попробуй ещё раз.';
     }
-    mMeta.innerHTML = meta.join('');
-
-    const rows = [];
-    if (f.director.length) rows.push(['Режиссёр', f.director.join(', ')]);
-    if (f.cast.length) rows.push(['В ролях', f.cast.slice(0, 4).join(', ')]);
-    if (f.country.length) rows.push(['Страна', f.country.join(', ')]);
-    rows.push(['Тип', kindLabel(f)]);
-    mCredits.innerHTML = rows.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('');
-    mLink.href = f.url;
-  }
-
-  function openModal() {
-    lastFocus = document.activeElement;
-    modal.hidden = false;
-    document.body.classList.add('locked');
-    closeBtn.focus();
-  }
-
-  function closeModal() {
-    modal.hidden = true;
-    document.body.classList.remove('locked');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-
-  function pickRandom() {
-    const pool = current.length ? current : DATA;
-    if (!pool.length) return;
-    let f = pool[Math.floor(Math.random() * pool.length)];
-    if (pool.length > 1) {
-      let guard = 0;
-      while (f.id === lastPick && guard++ < 12) f = pool[Math.floor(Math.random() * pool.length)];
-    }
-    lastPick = f.id;
-    fillModal(f, true);
-    openModal();
-  }
+  });
 
   randomBtn.addEventListener('click', pickRandom);
   randomBtn2.addEventListener('click', pickRandom);
   rerollBtn.addEventListener('click', pickRandom);
-  closeBtn.addEventListener('click', closeModal);
-  modal.querySelector('[data-close]').addEventListener('click', closeModal);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
+    if (e.key !== 'Escape') return;
+    if (!authModal.hidden) { resolveAuth(false); return; }
+    if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return; }
+    if (!syncModal.hidden) { closeDialog(syncModal); return; }
+    if (!modal.hidden) closeDialog(modal);
   });
 
+  watchedCountEl.textContent = String(watchedSize());
+  updateSyncState();
   apply();
+  loadRemote(true);
 })();
 </script>
 </body>

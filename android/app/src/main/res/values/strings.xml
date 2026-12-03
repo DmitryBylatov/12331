@@ -4,4 +4,7 @@
     <string name="title_activity_main">Полка</string>
     <string name="package_name">com.dmitrybylatov.polka</string>
     <string name="custom_url_scheme">com.dmitrybylatov.polka</string>
+    <string name="widget_random_description">Случайный фильм из коллекции «Полка»</string>
+    <string name="widget_collection_description">Коллекция «Полки» в цифрах</string>
+    <string name="widget_lists_description">Личные списки «Полки»</string>
 </resources>

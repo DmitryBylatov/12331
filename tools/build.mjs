@@ -68,6 +68,21 @@ const category = (f) => {
   if (f.genres.some((g) => /мультфильм|анимац/i.test(g))) return "cartoon";
   return f.kind === "series" ? "series" : "film";
 };
+const widgetFilms = films.map((f) => ({
+  id: String(f.id),
+  title: f.title,
+  year: String(f.year || ""),
+  type: category(f),
+}));
+try {
+  await writeFile(
+    path.join(root, "android", "app", "src", "main", "assets", "widget_films.json"),
+    JSON.stringify(widgetFilms),
+    "utf8"
+  );
+} catch {
+  // The Android project is optional; the web build still works without it.
+}
 const total = films.length;
 const filmCount = films.filter((f) => category(f) === "film").length;
 const seriesCount = films.filter((f) => category(f) === "series").length;

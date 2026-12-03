@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_lists_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ПОЛКА · МОИ СПИСКИ"
+        android:textColor="#D8A45C"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginTop="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/widget_lists_watched_cell"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ПРОСМОТРЕНО"
+                    android:textColor="#9A958C"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.06" />
+                <TextView
+                    android:id="@+id/widget_lists_watched"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#F2ECE1"
+                    android:textSize="26sp"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_lists_waitlist_cell"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ЛИСТ ОЖИДАНИЯ"
+                    android:textColor="#9A958C"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.06" />
+                <TextView
+                    android:id="@+id/widget_lists_waitlist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#F2ECE1"
+                    android:textSize="26sp"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/widget_lists_good_cell"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ГОДНОТА"
+                    android:textColor="#9A958C"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.06" />
+                <TextView
+                    android:id="@+id/widget_lists_good"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#E7C08A"
+                    android:textSize="26sp"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_lists_trash_cell"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="КОРЗИНА"
+                    android:textColor="#9A958C"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.06" />
+                <TextView
+                    android:id="@+id/widget_lists_trash"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#F2ECE1"
+                    android:textSize="26sp"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Нажмите на список →"
+        android:textColor="#E7C08A"
+        android:textSize="11sp" />
+</LinearLayout>

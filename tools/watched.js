@@ -74,14 +74,6 @@ const DATA = __DATA__;
   const goodSave = document.getElementById('goodSave');
   const goodRemove = document.getElementById('goodRemove');
   const goodCancel = document.getElementById('goodCancel');
-  const syncModal = document.getElementById('syncModal');
-  const syncToken = document.getElementById('syncToken');
-  const syncStatus = document.getElementById('syncStatus');
-  const syncSave = document.getElementById('syncSave');
-  const syncClear = document.getElementById('syncClear');
-  const syncCancel = document.getElementById('syncCancel');
-  const syncOpen = document.getElementById('syncOpen');
-  const syncState = document.getElementById('syncState');
   const rain = document.getElementById('rain');
   const toast = document.getElementById('toast');
   const state = { filter: 'all', q: '', sort: 'year' };
@@ -91,13 +83,6 @@ const DATA = __DATA__;
   let detailId = null;
 
   const LS_STATE = 'polka:watched';
-  const LS_TOKEN = 'polka:gh-token';
-  const REPO = 'DmitryBylatov/movies';
-  const BRANCH = 'main';
-  const WATCHED_PATH = 'data/watched.json';
-  const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/refs/heads/' + BRANCH + '/' + WATCHED_PATH;
-  const API_CONTENTS = 'https://api.github.com/repos/' + REPO + '/contents/' + WATCHED_PATH;
-  const API_REPO = 'https://api.github.com/repos/' + REPO;
   const STATUSES = ['watched', 'waitlist', 'good', 'trash'];
   const STATUS_TITLES = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годнота»', trash: '«Корзина»' };
   const STATUS_TARGETS = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годноту»', trash: '«Корзину»' };
@@ -117,7 +102,6 @@ const DATA = __DATA__;
   let selectedRating = 0;
   let goodTarget = null;
   let goodValues = {};
-  let syncPrompted = false;
   let toastTimer = 0;
 
   const isPersonal = (filter) => STATUSES.indexOf(filter) !== -1;
@@ -173,11 +157,6 @@ const DATA = __DATA__;
     const store = getStore(kind);
     if (!store) return false;
     try { store.setItem(key, value); return true; } catch { return false; }
-  }
-  function removeStore(kind, key) {
-    const store = getStore(kind);
-    if (!store) return;
-    try { store.removeItem(key); } catch {}
   }
   function safeParse(raw, fallback) {
     try { const v = JSON.parse(raw); return v && typeof v === 'object' ? v : fallback; } catch { return fallback; }
@@ -254,10 +233,39 @@ const DATA = __DATA__;
     }
     return { entries: out, deleted: gone };
   }
+  let widgetTimer = 0;
+  function pushWidgetData() {
+    const plugin = window.Capacitor?.Plugins?.WidgetData;
+    if (!plugin || typeof plugin.update !== 'function') return;
+    clearTimeout(widgetTimer);
+    widgetTimer = setTimeout(() => {
+      const free = DATA.filter((f) => !entries[f.id]);
+      const counts = { films: 0, series: 0, cartoons: 0, anime: 0, total: free.length };
+      for (const film of free) {
+        const type = category(film);
+        if (type === 'film') counts.films++;
+        else if (type === 'series') counts.series++;
+        else if (type === 'cartoon') counts.cartoons++;
+        else counts.anime++;
+      }
+      counts.watched = countStatus('watched');
+      counts.waitlist = countStatus('waitlist');
+      counts.good = countStatus('good');
+      counts.trash = countStatus('trash');
+      const films = free.map((film) => ({
+        id: String(film.id),
+        title: film.title,
+        year: String(film.year || ''),
+        type: category(film),
+      }));
+      plugin.update({ counts, films: JSON.stringify(films) }).catch(() => {});
+    }, 250);
+  }
+
   function saveLocal() {
     writeStore('local', LS_STATE, JSON.stringify({ entries, deleted }));
+    pushWidgetData();
   }
-  function getToken() { return readStore('local', LS_TOKEN) || ''; }
   function showToast(text) {
     toast.textContent = text;
     toast.classList.add('show');
@@ -428,6 +436,36 @@ const DATA = __DATA__;
     }
   }
 
+  function handleDeepLink(raw) {
+    if (!raw) return;
+    try {
+      const match = String(raw).match(/^polka:\/\/([^/]+)\/?(.*)$/i);
+      if (!match) return;
+      const kind = match[1].toLowerCase();
+      const value = decodeURIComponent(match[2].replace(/^\/+/, ''));
+      if (kind === 'film') {
+        const film = DATA.find((x) => String(x.id) === value);
+        if (film) {
+          fillModal(film, false);
+          openDialog(modal);
+        }
+        return;
+      }
+      if (kind === 'list') {
+        const filter = value || 'all';
+        if (filter === 'all' || isPersonal(filter)) {
+          state.filter = filter;
+          document.querySelectorAll('.filter').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.filter === filter));
+          });
+          apply();
+          const collection = document.getElementById('collection');
+          if (collection) collection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    } catch {}
+  }
+
   function askConfirm(title, text, okLabel) {
     if (confirmResolve) resolveConfirm(false);
     confirmTitle.textContent = title;
@@ -579,158 +617,6 @@ const DATA = __DATA__;
     }, 60);
   }
 
-  async function syncWatched() {
-    const token = getToken();
-    if (!token) {
-      showToast('Сохранено на этом устройстве. Для синхронизации добавь токен в настройках.');
-      if (!syncPrompted) {
-        syncPrompted = true;
-        setTimeout(() => { if (syncModal.hidden) openSync(); }, 900);
-      }
-      updateSyncState();
-      return;
-    }
-    try {
-      const ok = await pushRemote();
-      showToast(ok ? 'Сохранено и синхронизировано с GitHub' : 'Сохранено локально. GitHub не принял изменения.');
-    } catch (e) {
-      showToast('Сохранено локально. Ошибка синхронизации.');
-    }
-    updateSyncState();
-  }
-
-  function ghHeaders(token) {
-    return {
-      Authorization: 'Bearer ' + token,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    };
-  }
-
-  function toBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    }
-    return btoa(bin);
-  }
-
-  function remoteBody() {
-    return JSON.stringify({ updatedAt: new Date().toISOString(), entries, deleted }, null, 1);
-  }
-
-  async function pushRemote() {
-    const token = getToken();
-    if (!token) return false;
-    let content = toBase64(remoteBody());
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let sha = null;
-      const info = await fetch(API_CONTENTS + '?ref=' + encodeURIComponent(BRANCH), {
-        headers: ghHeaders(token),
-        cache: 'no-store',
-      });
-      if (info.ok) {
-        const j = await info.json();
-        sha = j.sha;
-      } else if (info.status !== 404) {
-        throw new Error('GitHub read ' + info.status);
-      }
-      const put = await fetch(API_CONTENTS, {
-        method: 'PUT',
-        headers: { ...ghHeaders(token), 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: 'Update collection lists',
-          content,
-          sha,
-          branch: BRANCH,
-        }),
-      });
-      if (put.ok) return true;
-      if (put.status === 409 || put.status === 422) {
-        await loadRemote(true);
-        content = toBase64(remoteBody());
-        continue;
-      }
-      throw new Error('GitHub write ' + put.status);
-    }
-    return false;
-  }
-
-  function mergeRemoteEntry(id, raw) {
-    const e = normalizeEntry(id, raw);
-    if (!e) return false;
-    const old = entries[id];
-    if (!old || (e.updatedAt || '') > (old.updatedAt || '')) {
-      entries[id] = e;
-      delete deleted[id];
-      return true;
-    }
-    return false;
-  }
-
-  async function loadRemote(silent) {
-    try {
-      const res = await fetch(RAW_URL + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return false;
-      const j = await res.json();
-      let changed = false;
-      const gone = j && j.deleted && typeof j.deleted === 'object' ? j.deleted : {};
-      for (const [id, ts] of Object.entries(gone)) {
-        const stamp = String(ts || '');
-        if (!stamp) continue;
-        if (!entries[id] || (entries[id].updatedAt || '') <= stamp) {
-          if (entries[id]) { delete entries[id]; changed = true; }
-          if (!deleted[id] || stamp > deleted[id]) { deleted[id] = stamp; changed = true; }
-        }
-      }
-      if (j && j.entries && typeof j.entries === 'object') {
-        for (const [id, raw] of Object.entries(j.entries)) {
-          if (mergeRemoteEntry(id, raw)) changed = true;
-        }
-      } else if (j) {
-        if (j.items) for (const [id, raw] of Object.entries(j.items)) {
-          if (mergeRemoteEntry(id, { ...raw, status: 'watched' })) changed = true;
-        }
-        if (j.waitlist) for (const [id, raw] of Object.entries(j.waitlist)) {
-          if (mergeRemoteEntry(id, { ...raw, status: 'waitlist' })) changed = true;
-        }
-        if (j.good) for (const [id, raw] of Object.entries(j.good)) {
-          if (mergeRemoteEntry(id, { ...raw, status: 'good' })) changed = true;
-        }
-        if (j.trash) for (const [id, raw] of Object.entries(j.trash)) {
-          if (mergeRemoteEntry(id, { ...raw, status: 'trash' })) changed = true;
-        }
-      }
-      if (changed) {
-        saveLocal();
-        apply();
-      }
-      return true;
-    } catch (e) {
-      if (!silent) console.warn('Collection sync read failed', e);
-      return false;
-    }
-  }
-
-  function updateSyncState() {
-    const has = !!getToken();
-    syncState.textContent = has ? 'GitHub' : 'локально';
-    syncState.classList.toggle('is-on', has);
-    if (!syncModal.hidden) {
-      syncStatus.textContent = has
-        ? 'Токен сохранён. Изменения уходят в GitHub.'
-        : 'Токен не задан — изменения сохраняются только в этом браузере.';
-    }
-  }
-
-  function openSync() {
-    syncToken.value = '';
-    openDialog(syncModal);
-    updateSyncState();
-    setTimeout(() => syncToken.focus(), 60);
-  }
-
   function fillModal(f, isRandom) {
     detailId = f.id;
     mEyebrow.textContent = isRandom ? 'Случайный выбор' : 'Из коллекции';
@@ -836,7 +722,7 @@ const DATA = __DATA__;
     closeDialog(modal);
     detailId = null;
     apply();
-    await syncWatched();
+
   }
 
   function initRain() {
@@ -963,7 +849,7 @@ const DATA = __DATA__;
     detailId = null;
     apply();
     showToast('Возвращено в общую коллекцию');
-    await syncWatched();
+
   });
 
   wScale.addEventListener('click', (e) => {
@@ -989,7 +875,7 @@ const DATA = __DATA__;
     ratingTarget = null;
     apply();
     showToast('Оценка сохранена');
-    await syncWatched();
+
   });
 
   wRemove.addEventListener('click', async () => {
@@ -1003,7 +889,7 @@ const DATA = __DATA__;
     ratingTarget = null;
     apply();
     showToast('Убрано из просмотренных');
-    await syncWatched();
+
   });
 
   wCancel.addEventListener('click', () => { ratingTarget = null; closeDialog(watchModal); });
@@ -1019,7 +905,7 @@ const DATA = __DATA__;
     detailId = null;
     apply();
     showToast('Добавлено в лист ожидания');
-    await syncWatched();
+
   });
 
   waitRemove.addEventListener('click', async () => {
@@ -1033,7 +919,7 @@ const DATA = __DATA__;
     detailId = null;
     apply();
     showToast('Убрано из листа ожидания');
-    await syncWatched();
+
   });
 
   waitCancel.addEventListener('click', () => { detailId = null; closeDialog(waitModal); });
@@ -1074,7 +960,7 @@ const DATA = __DATA__;
     goodTarget = null;
     apply();
     showToast('Добавлено в реальную годноту');
-    await syncWatched();
+
   });
 
   goodRemove.addEventListener('click', async () => {
@@ -1088,65 +974,26 @@ const DATA = __DATA__;
     goodTarget = null;
     apply();
     showToast('Убрано из реальной годноты');
-    await syncWatched();
+
   });
 
   goodCancel.addEventListener('click', () => { goodTarget = null; closeDialog(goodModal); });
 
   closeBtn.addEventListener('click', () => closeDialog(modal));
   modal.querySelector('[data-close]').addEventListener('click', () => { detailId = null; closeDialog(modal); });
-  [watchModal, waitModal, goodModal, syncModal, confirmModal].forEach((el) => {
+  [watchModal, waitModal, goodModal, confirmModal].forEach((el) => {
     el.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
         else if (el === waitModal) { detailId = null; closeDialog(waitModal); }
         else if (el === goodModal) { goodTarget = null; closeDialog(goodModal); }
         else if (el === confirmModal) resolveConfirm(false);
-        else closeDialog(syncModal);
       });
     });
   });
 
   confirmOk.addEventListener('click', () => resolveConfirm(true));
   confirmCancel.addEventListener('click', () => resolveConfirm(false));
-
-  syncOpen.addEventListener('click', (e) => { e.preventDefault(); openSync(); });
-  syncCancel.addEventListener('click', () => closeDialog(syncModal));
-  syncClear.addEventListener('click', () => {
-    removeStore('local', LS_TOKEN);
-    syncToken.value = '';
-    updateSyncState();
-    syncStatus.textContent = 'Токен удалён. Изменения сохраняются локально.';
-  });
-  syncSave.addEventListener('click', async () => {
-    const token = syncToken.value.trim();
-    if (!token) { syncStatus.textContent = 'Вставь токен.'; return; }
-    syncStatus.textContent = 'Проверяю доступ…';
-    try {
-      const res = await fetch(API_REPO, { headers: ghHeaders(token), cache: 'no-store' });
-      if (!res.ok) {
-        syncStatus.textContent = res.status === 401
-          ? 'Токен не подошёл.'
-          : 'Нет доступа к репозиторию. Проверь права Contents: Read and write.';
-        return;
-      }
-      if (!writeStore('local', LS_TOKEN, token)) {
-        syncStatus.textContent = 'Браузер не разрешил сохранить токен.';
-        return;
-      }
-      syncToken.value = '';
-      updateSyncState();
-      syncStatus.textContent = 'Токен сохранён. Синхронизирую…';
-      await loadRemote(true);
-      const ok = await pushRemote();
-      updateSyncState();
-      syncStatus.textContent = ok
-        ? 'Готово: токен сохранён, данные синхронизированы.'
-        : 'Токен сохранён, но записать данные не удалось.';
-    } catch (e) {
-      syncStatus.textContent = 'Ошибка сети. Попробуй ещё раз.';
-    }
-  });
 
   randomBtn.addEventListener('click', pickRandom);
   randomBtn2.addEventListener('click', pickRandom);
@@ -1157,7 +1004,6 @@ const DATA = __DATA__;
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return true; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return true; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return true; }
-    if (!syncModal.hidden) { closeDialog(syncModal); return true; }
     if (!modal.hidden) { detailId = null; closeDialog(modal); return true; }
     return false;
   };
@@ -1169,6 +1015,12 @@ const DATA = __DATA__;
       if (closeTopDialog()) return;
       nativeApp.minimizeApp();
     });
+    nativeApp.addListener('appUrlOpen', (event) => handleDeepLink(event?.url));
+    if (nativeApp.getLaunchUrl) {
+      nativeApp.getLaunchUrl().then((event) => {
+        if (event?.url) handleDeepLink(event.url);
+      }).catch(() => {});
+    }
   }
 
   document.addEventListener('keydown', (e) => {
@@ -1177,12 +1029,10 @@ const DATA = __DATA__;
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return; }
-    if (!syncModal.hidden) { closeDialog(syncModal); return; }
     if (!modal.hidden) { detailId = null; closeDialog(modal); }
   });
 
-  updateSyncState();
   apply();
   initRain();
-  loadRemote(true);
+  pushWidgetData();
 })();

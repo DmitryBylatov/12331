@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_random_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/widget_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="ПОЛКА"
+            android:textColor="#D8A45C"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12" />
+
+        <TextView
+            android:id="@+id/widget_random_refresh"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="64dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:gravity="center"
+            android:text="Другой"
+            android:textColor="#191208"
+            android:textSize="10sp"
+            android:background="@drawable/widget_chip"
+            android:contentDescription="Другой фильм" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="СЛУЧАЙНЫЙ ФИЛЬМ"
+        android:textColor="#9A958C"
+        android:textSize="9sp"
+        android:letterSpacing="0.1" />
+
+    <TextView
+        android:id="@+id/widget_random_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:maxLines="3"
+        android:ellipsize="end"
+        android:text="Обитель зла"
+        android:textColor="#F2ECE1"
+        android:textSize="21sp"
+        android:fontFamily="serif"
+        android:lineSpacingExtra="1dp" />
+
+    <TextView
+        android:id="@+id/widget_random_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:text="2026 · фильм"
+        android:textColor="#9A958C"
+        android:textSize="11sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Открыть карточку →"
+        android:textColor="#E7C08A"
+        android:textSize="11sp" />
+</LinearLayout>

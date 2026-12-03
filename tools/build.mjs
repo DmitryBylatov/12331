@@ -38,6 +38,17 @@ const cartoonCount = films.filter((f) => category(f) === "cartoon").length;
 const animeCount = films.filter((f) => category(f) === "anime").length;
 const rated = films.filter((f) => f.rating != null);
 const avg = (rated.reduce((s, f) => s + f.rating, 0) / rated.length).toFixed(1).replace(".", ",");
+const plural = (n, forms) => {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return forms[2];
+  if (b > 1 && b < 5) return forms[1];
+  if (b === 1) return forms[0];
+  return forms[2];
+};
+const totalLabel = `${total} ${plural(total, ["название", "названия", "названий"])}`;
+const years = films.map((f) => Number(f.year)).filter((y) => Number.isFinite(y));
+const yearMin = Math.min(...years), yearMax = Math.max(...years);
+const yearRange = `${yearMin}—${yearMax}`;
 
 const esc = (s) =>
   String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -57,6 +68,8 @@ const html = template
   .replaceAll("__DATA__", dataJson)
   .replaceAll("__SOURCE__", esc(payload.source))
   .replaceAll("__TOTAL__", String(total))
+  .replaceAll("__TOTAL_LABEL__", totalLabel)
+  .replaceAll("__YEARS__", yearRange)
   .replaceAll("__FILMS__", String(filmCount))
   .replaceAll("__SERIES__", String(seriesCount))
   .replaceAll("__RATED__", String(rated.length))

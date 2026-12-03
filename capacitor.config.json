@@ -1,0 +1,12 @@
+{
+  "appId": "com.dmitrybylatov.polka",
+  "appName": "Полка",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0a0b0d",
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

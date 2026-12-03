@@ -1075,6 +1075,25 @@ const DATA = __DATA__;
   randomBtn2.addEventListener('click', pickRandom);
   rerollBtn.addEventListener('click', pickRandom);
 
+  const closeTopDialog = () => {
+    if (!authModal.hidden) { resolveAuth(false); return true; }
+    if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return true; }
+    if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return true; }
+    if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return true; }
+    if (!syncModal.hidden) { closeDialog(syncModal); return true; }
+    if (!modal.hidden) { detailId = null; closeDialog(modal); return true; }
+    return false;
+  };
+
+  // Android back closes an open sheet first instead of leaving the app.
+  const nativeApp = window.Capacitor?.Plugins?.App;
+  if (nativeApp?.addListener) {
+    nativeApp.addListener('backButton', () => {
+      if (closeTopDialog()) return;
+      nativeApp.minimizeApp();
+    });
+  }
+
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!authModal.hidden) { resolveAuth(false); return; }

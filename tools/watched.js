@@ -6,6 +6,7 @@ const DATA = __DATA__;
   const countLabel = document.getElementById('countLabel');
   const watchedCountEl = document.getElementById('watchedCount');
   const waitlistCountEl = document.getElementById('waitlistCount');
+  const goodCountEl = document.getElementById('goodCount');
   const trashCountEl = document.getElementById('trashCount');
   const searchInput = document.getElementById('searchInput');
   const sortSelect = document.getElementById('sortSelect');
@@ -26,9 +27,12 @@ const DATA = __DATA__;
   const mEyebrow = document.getElementById('mEyebrow');
   const mWatch = document.getElementById('mWatch');
   const mWaitBtn = document.getElementById('mWaitBtn');
+  const mGoodBtn = document.getElementById('mGoodBtn');
   const mTrashBtn = document.getElementById('mTrashBtn');
   const mWaitView = document.getElementById('mWaitView');
   const mWaitViewText = document.getElementById('mWaitViewText');
+  const mGoodView = document.getElementById('mGoodView');
+  const mGoodViewText = document.getElementById('mGoodViewText');
   const authModal = document.getElementById('authModal');
   const authInput = document.getElementById('authInput');
   const authError = document.getElementById('authError');
@@ -51,6 +55,16 @@ const DATA = __DATA__;
   const waitSave = document.getElementById('waitSave');
   const waitRemove = document.getElementById('waitRemove');
   const waitCancel = document.getElementById('waitCancel');
+  const goodModal = document.getElementById('goodModal');
+  const goodTitle = document.getElementById('goodTitle');
+  const goodOrig = document.getElementById('goodOrig');
+  const goodScores = document.getElementById('goodScores');
+  const goodAvg = document.getElementById('goodAvg');
+  const goodNote = document.getElementById('goodNote');
+  const goodHint = document.getElementById('goodHint');
+  const goodSave = document.getElementById('goodSave');
+  const goodRemove = document.getElementById('goodRemove');
+  const goodCancel = document.getElementById('goodCancel');
   const syncModal = document.getElementById('syncModal');
   const syncToken = document.getElementById('syncToken');
   const syncStatus = document.getElementById('syncStatus');
@@ -78,13 +92,21 @@ const DATA = __DATA__;
   const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/refs/heads/' + BRANCH + '/' + WATCHED_PATH;
   const API_CONTENTS = 'https://api.github.com/repos/' + REPO + '/contents/' + WATCHED_PATH;
   const API_REPO = 'https://api.github.com/repos/' + REPO;
-  const STATUSES = ['watched', 'waitlist', 'trash'];
+  const STATUSES = ['watched', 'waitlist', 'good', 'trash'];
+  const GOOD_CRITERIA = [
+    ['story', 'Сюжет'],
+    ['characters', 'Персонажи'],
+    ['visuals', 'Визуал'],
+    ['atmosphere', 'Атмосфера'],
+  ];
   const initial = loadState();
   let entries = initial.entries;
   let deleted = initial.deleted;
   let authResolve = null;
   let ratingTarget = null;
   let selectedRating = 0;
+  let goodTarget = null;
+  let goodValues = {};
   let syncPrompted = false;
   let toastTimer = 0;
 
@@ -118,6 +140,12 @@ const DATA = __DATA__;
   const haystack = (f) => [f.title, f.original, f.note, f.genres.join(' '), f.country.join(' '), f.director.join(' '), f.cast.join(' ')].join(' ').toLowerCase();
   const statusOf = (id) => entries[id]?.status || '';
   const countStatus = (status) => Object.values(entries).filter((e) => e.status === status).length;
+  const goodAvgValue = (entry) => {
+    if (!entry || entry.status !== 'good') return 0;
+    const values = GOOD_CRITERIA.map(([key]) => Number(entry.scores?.[key]) || 0);
+    return values.reduce((sum, v) => sum + v, 0) / GOOD_CRITERIA.length;
+  };
+  const goodAvgLabel = (entry) => goodAvgValue(entry).toFixed(1).replace('.', ',');
 
   function getStore(kind) {
     try {
@@ -155,6 +183,17 @@ const DATA = __DATA__;
       entry.rating = rating;
     }
     if (status === 'waitlist') entry.note = String(raw.note || '');
+    if (status === 'good') {
+      const scores = raw.scores || {};
+      const clean = {};
+      for (const [key] of GOOD_CRITERIA) {
+        const value = Number(scores[key]);
+        if (!Number.isFinite(value) || value < 1 || value > 10) return null;
+        clean[key] = value;
+      }
+      entry.scores = clean;
+      entry.note = String(raw.note || '');
+    }
     return entry;
   }
   function loadState() {
@@ -178,13 +217,19 @@ const DATA = __DATA__;
           if (e) out[id] = e;
         }
       }
+      if (obj.good && typeof obj.good === 'object') {
+        for (const [id, raw] of Object.entries(obj.good)) {
+          const e = normalizeEntry(id, { ...raw, status: 'good' });
+          if (e) out[id] = e;
+        }
+      }
       if (obj.trash && typeof obj.trash === 'object') {
         for (const [id, raw] of Object.entries(obj.trash)) {
           const e = normalizeEntry(id, { ...raw, status: 'trash' });
           if (e) out[id] = e;
         }
       }
-      if (!obj.items && !obj.waitlist && !obj.trash && !obj.entries && !obj.deleted) {
+      if (!obj.items && !obj.waitlist && !obj.good && !obj.trash && !obj.entries && !obj.deleted) {
         for (const [id, raw] of Object.entries(obj)) {
           const e = normalizeEntry(id, { ...raw, status: 'watched' });
           if (e) out[id] = e;
@@ -215,6 +260,7 @@ const DATA = __DATA__;
     const e = entries[f.id];
     if (!e) return '';
     if (e.status === 'watched') return '<span class="my-rate"><i>МОЯ</i>' + e.rating + '</span>';
+    if (e.status === 'good') return '<span class="state-badge is-good">Годнота ' + goodAvgLabel(e) + '</span>';
     if (e.status === 'waitlist') return '<span class="state-badge">В листе</span>';
     return '<span class="state-badge is-trash">В корзине</span>';
   }
@@ -261,9 +307,9 @@ const DATA = __DATA__;
     const ratingOpt = sortSelect.querySelector('option[value="rating"]');
     const addedOpt = sortSelect.querySelector('option[value="added"]');
     if (!ratingOpt || !addedOpt) return;
-    if (state.filter === 'watched') {
+    if (state.filter === 'watched' || state.filter === 'good') {
       ratingOpt.textContent = 'По моей оценке';
-      addedOpt.textContent = 'Сначала оценённые';
+      addedOpt.textContent = state.filter === 'watched' ? 'Сначала оценённые' : 'Сначала добавленные';
     } else if (state.filter === 'waitlist' || state.filter === 'trash') {
       ratingOpt.textContent = 'По оценке КП';
       addedOpt.textContent = 'Сначала добавленные';
@@ -292,8 +338,16 @@ const DATA = __DATA__;
       current.sort((a, b) => Number(b.year) - Number(a.year) || (b.rating || 0) - (a.rating || 0));
     } else if (state.sort === 'rating') {
       current.sort((a, b) => {
-        const av = state.filter === 'watched' ? (entries[a.id]?.rating || 0) : (a.rating == null ? -1 : a.rating);
-        const bv = state.filter === 'watched' ? (entries[b.id]?.rating || 0) : (b.rating == null ? -1 : b.rating);
+        const av = state.filter === 'watched'
+          ? (entries[a.id]?.rating || 0)
+          : state.filter === 'good'
+            ? goodAvgValue(entries[a.id])
+            : (a.rating == null ? -1 : a.rating);
+        const bv = state.filter === 'watched'
+          ? (entries[b.id]?.rating || 0)
+          : state.filter === 'good'
+            ? goodAvgValue(entries[b.id])
+            : (b.rating == null ? -1 : b.rating);
         return bv - av || Number(b.year) - Number(a.year);
       });
     } else if (state.sort === 'title') {
@@ -310,6 +364,7 @@ const DATA = __DATA__;
       let text = 'Ничего не нашлось.';
       if (state.filter === 'watched' && countStatus('watched') === 0) text = 'Пока ничего не просмотрено.';
       else if (state.filter === 'waitlist' && countStatus('waitlist') === 0) text = 'Лист ожидания пока пуст.';
+      else if (state.filter === 'good' && countStatus('good') === 0) text = 'В реальной годноте пока пусто.';
       else if (state.filter === 'trash' && countStatus('trash') === 0) text = 'Корзина пуста.';
       empty.querySelector('p').textContent = text;
       resetBtn.textContent = personal ? 'Показать всю коллекцию' : 'Сбросить фильтры';
@@ -318,6 +373,7 @@ const DATA = __DATA__;
     let label;
     if (state.filter === 'watched') label = 'Просмотрено ' + current.length;
     else if (state.filter === 'waitlist') label = 'В листе ожидания ' + current.length;
+    else if (state.filter === 'good') label = 'Годнота ' + current.length;
     else if (state.filter === 'trash') label = 'В корзине ' + current.length;
     else if (q || state.filter !== 'all') label = 'Показано ' + current.length + ' из ' + total;
     else label = current.length + ' ' + plural(current.length, ['название', 'названия', 'названий']);
@@ -326,6 +382,7 @@ const DATA = __DATA__;
 
     watchedCountEl.textContent = String(countStatus('watched'));
     waitlistCountEl.textContent = String(countStatus('waitlist'));
+    goodCountEl.textContent = String(countStatus('good'));
     trashCountEl.textContent = String(countStatus('trash'));
     updateSortLabels();
   }
@@ -380,6 +437,7 @@ const DATA = __DATA__;
     const status = statusOf(f.id);
     mWatch.textContent = status === 'watched' ? 'Изменить оценку' : 'Просмотрено';
     mWaitBtn.textContent = status === 'waitlist' ? 'Изменить заметку' : 'В лист ожидания';
+    mGoodBtn.textContent = status === 'good' ? 'Изменить оценку' : 'В годноту';
     mTrashBtn.textContent = status === 'trash' ? 'Вернуть в коллекцию' : 'В корзину';
     if (status === 'waitlist') {
       mWaitView.hidden = false;
@@ -387,6 +445,13 @@ const DATA = __DATA__;
     } else {
       mWaitView.hidden = true;
       mWaitViewText.textContent = '';
+    }
+    if (status === 'good') {
+      mGoodView.hidden = false;
+      mGoodViewText.textContent = entries[f.id].note || 'Без заметки.';
+    } else {
+      mGoodView.hidden = true;
+      mGoodViewText.textContent = '';
     }
   }
 
@@ -432,6 +497,46 @@ const DATA = __DATA__;
       : 'Например: смотрю на Netflix, остановился на 2 сезоне 4 серии.';
     openDialog(waitModal);
     setTimeout(() => waitNote.focus(), 60);
+  }
+
+  function updateGoodAvg() {
+    const values = GOOD_CRITERIA.map(([key]) => Number(goodValues[key]) || 0);
+    const complete = values.every((v) => v >= 1);
+    goodSave.disabled = !complete;
+    goodAvg.textContent = complete
+      ? 'Средняя оценка: ' + (values.reduce((s, v) => s + v, 0) / GOOD_CRITERIA.length).toFixed(1).replace('.', ',')
+      : 'Поставь все четыре оценки';
+  }
+
+  function openGood(id) {
+    const f = DATA.find((x) => x.id === id);
+    if (!f) return;
+    goodTarget = f;
+    const e = entries[f.id];
+    goodValues = {};
+    goodTitle.textContent = f.title;
+    goodOrig.textContent = f.original && f.original.toLowerCase() !== f.title.toLowerCase() ? f.original : '';
+    goodOrig.hidden = !goodOrig.textContent;
+    goodScores.innerHTML = GOOD_CRITERIA.map(([key, label]) => {
+      const value = e && e.status === 'good' ? (e.scores[key] || 0) : 0;
+      if (value) goodValues[key] = value;
+      return '<div class="score-row"><span class="score-label">' + esc(label) + '</span><div class="score-scale" data-key="' + key + '">' +
+        Array.from({ length: 10 }, (_, i) => {
+          const v = i + 1;
+          const on = value === v;
+          return '<button type="button" data-key="' + key + '" data-v="' + v + '" class="' + (on ? 'is-on' : '') + '" aria-label="' + esc(label) + ': ' + v + '" aria-pressed="' + on + '">' + v + '</button>';
+        }).join('') +
+      '</div></div>';
+    }).join('');
+    goodNote.value = e && e.status === 'good' ? (e.note || '') : '';
+    goodRemove.hidden = !(e && e.status === 'good');
+    goodHint.textContent = 'Оценка складывается из четырёх критериев, в карточку идёт средняя.';
+    updateGoodAvg();
+    openDialog(goodModal);
+    setTimeout(() => {
+      const el = goodScores.querySelector('.is-on') || goodScores.querySelector('button');
+      if (el) el.focus();
+    }, 60);
   }
 
   async function syncWatched() {
@@ -550,6 +655,9 @@ const DATA = __DATA__;
         if (j.waitlist) for (const [id, raw] of Object.entries(j.waitlist)) {
           if (mergeRemoteEntry(id, { ...raw, status: 'waitlist' })) changed = true;
         }
+        if (j.good) for (const [id, raw] of Object.entries(j.good)) {
+          if (mergeRemoteEntry(id, { ...raw, status: 'good' })) changed = true;
+        }
         if (j.trash) for (const [id, raw] of Object.entries(j.trash)) {
           if (mergeRemoteEntry(id, { ...raw, status: 'trash' })) changed = true;
         }
@@ -594,6 +702,7 @@ const DATA = __DATA__;
     mDesc.textContent = f.desc || 'Описание пока не добавлено.';
     mWatch.dataset.id = f.id;
     mWaitBtn.dataset.id = f.id;
+    mGoodBtn.dataset.id = f.id;
     mTrashBtn.dataset.id = f.id;
     rerollBtn.hidden = !isRandom;
     detailActions(f);
@@ -614,7 +723,13 @@ const DATA = __DATA__;
     }
     const e = entries[f.id];
     if (e) {
-      const label = e.status === 'watched' ? 'Моя ' + e.rating : e.status === 'waitlist' ? 'В листе ожидания' : 'В корзине';
+      const label = e.status === 'watched'
+        ? 'Моя ' + e.rating
+        : e.status === 'waitlist'
+          ? 'В листе ожидания'
+          : e.status === 'good'
+            ? 'Реальная годнота · ' + goodAvgLabel(e)
+            : 'В корзине';
       meta.push('<span class="sep">·</span><span class="m-rate">' + esc(label) + '</span>');
     }
     mMeta.innerHTML = meta.join('');
@@ -669,19 +784,24 @@ const DATA = __DATA__;
     try {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     } catch {}
-    const pool = DATA.filter((f) => f.posterFile);
-    if (!pool.length) return;
-    const count = window.innerWidth < 700 ? 12 : 24;
+    const posterPool = DATA.filter((f) => f.posterFile);
+    const ratingPool = DATA.filter((f) => f.rating != null);
+    if (!posterPool.length && !ratingPool.length) return;
+    const count = window.innerWidth < 700 ? 14 : 26;
     for (let i = 0; i < count; i++) {
+      const isRating = ratingPool.length > 0 && (posterPool.length === 0 || Math.random() < 0.45);
+      const pool = isRating ? ratingPool : posterPool;
+      if (!pool.length) continue;
       const f = pool[Math.floor(Math.random() * pool.length)];
       const el = document.createElement('div');
-      el.className = 'rain-item';
+      el.className = 'rain-item' + (isRating ? ' is-rating' : '');
       el.style.left = (4 + Math.random() * 92) + '%';
-      el.style.animationDuration = (12 + Math.random() * 12).toFixed(2) + 's';
-      el.style.animationDelay = (-Math.random() * 18).toFixed(2) + 's';
+      el.style.animationDuration = (12 + Math.random() * 14).toFixed(2) + 's';
+      el.style.animationDelay = (-Math.random() * 20).toFixed(2) + 's';
       el.style.setProperty('--rot', (Math.random() * 10 - 5).toFixed(1) + 'deg');
-      el.innerHTML = '<img src="' + esc(f.posterFile) + '" alt="" loading="lazy" decoding="async">' +
-        (f.rating != null ? '<span class="rain-rate">' + fmtRating(f.rating) + '</span>' : '');
+      el.innerHTML = isRating
+        ? '<span class="rain-number">' + fmtRating(f.rating) + '</span>'
+        : '<img src="' + esc(f.posterFile) + '" alt="" loading="lazy" decoding="async">';
       rain.appendChild(el);
     }
   }
@@ -753,6 +873,16 @@ const DATA = __DATA__;
     closeDialog(modal);
     detailId = null;
     openWaitlist(id);
+  });
+
+  mGoodBtn.addEventListener('click', async () => {
+    if (!detailId) return;
+    const ok = await ensureUnlocked();
+    if (!ok) return;
+    const id = detailId;
+    closeDialog(modal);
+    detailId = null;
+    openGood(id);
   });
 
   mTrashBtn.addEventListener('click', async () => {
@@ -836,14 +966,68 @@ const DATA = __DATA__;
 
   waitCancel.addEventListener('click', () => { detailId = null; closeDialog(waitModal); });
 
+  goodScores.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-key][data-v]');
+    if (!btn) return;
+    const key = btn.dataset.key;
+    const value = Number(btn.dataset.v);
+    goodValues[key] = value;
+    goodScores.querySelectorAll('button[data-key="' + key + '"]').forEach((b) => {
+      const on = Number(b.dataset.v) === value;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    updateGoodAvg();
+  });
+
+  goodSave.addEventListener('click', async () => {
+    if (!goodTarget) return;
+    const scores = {};
+    for (const [key] of GOOD_CRITERIA) {
+      const value = Number(goodValues[key]);
+      if (!Number.isFinite(value) || value < 1 || value > 10) return;
+      scores[key] = value;
+    }
+    const id = goodTarget.id;
+    entries[id] = {
+      status: 'good',
+      scores,
+      note: goodNote.value.trim(),
+      updatedAt: new Date().toISOString(),
+    };
+    delete deleted[id];
+    saveLocal();
+    closeDialog(goodModal);
+    goodTarget = null;
+    apply();
+    showToast('Добавлено в реальную годноту');
+    await syncWatched();
+  });
+
+  goodRemove.addEventListener('click', async () => {
+    if (!goodTarget) return;
+    const id = goodTarget.id;
+    delete entries[id];
+    deleted[id] = new Date().toISOString();
+    saveLocal();
+    closeDialog(goodModal);
+    goodTarget = null;
+    apply();
+    showToast('Убрано из реальной годноты');
+    await syncWatched();
+  });
+
+  goodCancel.addEventListener('click', () => { goodTarget = null; closeDialog(goodModal); });
+
   closeBtn.addEventListener('click', () => closeDialog(modal));
   modal.querySelector('[data-close]').addEventListener('click', () => { detailId = null; closeDialog(modal); });
-  [authModal, watchModal, waitModal, syncModal].forEach((el) => {
+  [authModal, watchModal, waitModal, goodModal, syncModal].forEach((el) => {
     el.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (el === authModal) resolveAuth(false);
         else if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
         else if (el === waitModal) { detailId = null; closeDialog(waitModal); }
+        else if (el === goodModal) { goodTarget = null; closeDialog(goodModal); }
         else closeDialog(syncModal);
       });
     });
@@ -896,6 +1080,7 @@ const DATA = __DATA__;
     if (!authModal.hidden) { resolveAuth(false); return; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return; }
+    if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return; }
     if (!syncModal.hidden) { closeDialog(syncModal); return; }
     if (!modal.hidden) { detailId = null; closeDialog(modal); }
   });

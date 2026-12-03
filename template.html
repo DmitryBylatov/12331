@@ -171,7 +171,6 @@
   .stat{display:flex; align-items:baseline; gap:9px; padding-right:34px; margin-right:34px; border-right:1px solid var(--line)}
   .stat:last-child{border-right:0; margin-right:0; padding-right:0}
   .stat b{font-family:var(--serif); font-size:31px; font-weight:500; line-height:1; letter-spacing:-.01em}
-  .stat b.amber{color:var(--amber-soft)}
   .stat span{font-size:11px; color:var(--muted)}
 
   .strip{
@@ -195,6 +194,30 @@
     content:""; position:absolute; inset:0;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
     border-radius:4px; pointer-events:none;
+  }
+
+  .roll-overlay{
+    position:fixed; inset:0; z-index:120; display:grid; place-content:center; justify-items:center; gap:22px;
+    background:rgba(5,6,8,.74);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    opacity:0; transition:opacity .18s ease;
+  }
+  .roll-overlay.is-on{opacity:1}
+  .roll-die{
+    width:86px; height:86px; border-radius:20px;
+    display:grid; place-items:center;
+    background:var(--amber); color:#191208;
+    box-shadow:0 26px 70px -18px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .roll-overlay.is-on .roll-die{animation:dieRoll .9s cubic-bezier(.2,.72,.2,1) both}
+  .roll-die svg{width:54px; height:54px}
+  .roll-overlay p{margin:0; font-size:11px; color:var(--muted); letter-spacing:.02em}
+  @keyframes dieRoll{
+    0%{transform:rotate(0) scale(.82)}
+    22%{transform:rotate(210deg) scale(1.08)}
+    48%{transform:rotate(430deg) scale(.97)}
+    74%{transform:rotate(610deg) scale(1.04)}
+    100%{transform:rotate(720deg) scale(1)}
   }
 
   /* ── collection ───────────────────────────────────────── */
@@ -456,7 +479,7 @@
   }
   @keyframes sheetIn{from{opacity:0; transform:translateY(14px) scale(.99)} to{opacity:1; transform:none}}
   .sheet-poster{position:relative; min-height:440px; background:#0b0c0f}
-  .sheet-poster img{width:100%; height:100%; object-fit:cover; display:block}
+  .sheet-poster img{width:100%; height:100%; object-fit:contain; display:block}
   .sheet-poster > .poster{position:absolute; inset:0; height:100%; aspect-ratio:auto; border-radius:0}
   .sheet-poster > .poster img{height:100%}
   .sheet-poster .poster.fallback{min-height:0}
@@ -515,15 +538,6 @@
     cursor:pointer; transition:color .2s, border-color .2s;
   }
   .link-btn:hover{color:var(--ink); border-color:var(--amber)}
-  .auth-input{
-    width:100%; margin-top:18px; padding:12px 8px;
-    background:rgba(0,0,0,.25); border:1px solid var(--line-strong); border-radius:6px;
-    color:var(--ink); font:inherit; font-size:28px; letter-spacing:.42em;
-    text-align:center; outline:none;
-    transition:border-color .2s;
-  }
-  .auth-input:focus{border-color:var(--amber)}
-  .auth-error{font-size:11.5px; color:#e38b7a; margin:8px 0 0}
   .rating-kp{font-size:11px; color:var(--faint); margin:8px 0 0}
   .rating-scale{
     display:grid; grid-template-columns:repeat(10,minmax(0,1fr));
@@ -631,7 +645,7 @@
     .footer-inner{grid-template-columns:1fr; gap:32px}
     .footer-end{text-align:left}
     .sheet{grid-template-columns:1fr; max-height:92vh}
-    .sheet-poster{height:280px; max-height:280px; min-height:0}
+    .sheet-poster{height:clamp(240px,46vh,430px); max-height:46vh; min-height:0}
     .sheet-poster .kind{display:none}
     .sheet-body{padding:26px 24px 28px}
     .dialog{padding:28px 24px 24px}
@@ -726,7 +740,7 @@
       <span>личная фильмотека</span>
     </a>
     <div class="top-right">
-      <span class="top-count">__TOTAL_LABEL__</span>
+      <span class="top-count" id="topCount">__TOTAL_LABEL__</span>
     </div>
   </div>
 </header>
@@ -738,20 +752,18 @@
       <div class="hero-top">
         <button class="btn" id="randomBtn" type="button">
           <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="11.6" height="11.6" rx="2.2" stroke="currentColor" stroke-width="1.1"/><circle cx="4.7" cy="4.7" r=".9" fill="currentColor"/><circle cx="9.3" cy="9.3" r=".9" fill="currentColor"/><circle cx="9.3" cy="4.7" r=".9" fill="currentColor"/></svg>
-          Выбрать за меня
+          Выбрать фильм за меня
         </button>
-        <a class="text-link" href="#collection">Вся коллекция ↓</a>
       </div>
 
       <div class="stats" aria-label="Коллекция в цифрах">
-        <div class="stat"><b>__FILMS__</b><span>фильмов</span></div>
-        <div class="stat"><b>__SERIES__</b><span>сериалов</span></div>
-        <div class="stat"><b>__CARTOONS__</b><span>мультфильмов</span></div>
-        <div class="stat"><b>__ANIME__</b><span>аниме</span></div>
-        <div class="stat"><b class="amber">__AVG__</b><span>средняя оценка</span></div>
+        <div class="stat"><b id="statFilms">__FILMS__</b><span>фильмов</span></div>
+        <div class="stat"><b id="statSeries">__SERIES__</b><span>сериалов</span></div>
+        <div class="stat"><b id="statCartoons">__CARTOONS__</b><span>мультфильмов</span></div>
+        <div class="stat"><b id="statAnime">__ANIME__</b><span>аниме</span></div>
       </div>
 
-      <div class="strip" aria-label="Несколько постеров из коллекции">
+      <div class="strip" id="strip" aria-label="Несколько постеров из коллекции">
         __STRIP__
       </div>
     </div>
@@ -811,7 +823,7 @@
         </div>
         <button class="btn" type="button" id="randomBtn2">
           <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="11.6" height="11.6" rx="2.2" stroke="currentColor" stroke-width="1.1"/><circle cx="4.7" cy="4.7" r=".9" fill="currentColor"/><circle cx="9.3" cy="9.3" r=".9" fill="currentColor"/><circle cx="9.3" cy="4.7" r=".9" fill="currentColor"/></svg>
-          Выбрать за меня
+          Выбрать фильм за меня
         </button>
       </div>
     </div>
@@ -829,11 +841,18 @@
       </div>
     </div>
     <div class="footer-end">
-      <div class="small">__TOTAL_LABEL__ · __YEARS__</div>
+      <div class="small"><span id="footerCount">__TOTAL_LABEL__</span> · __YEARS__</div>
       <div class="big">Хорошего вечера.</div>
     </div>
   </div>
 </footer>
+
+<div class="roll-overlay" id="rollOverlay" hidden aria-hidden="true">
+  <div class="roll-die" aria-hidden="true">
+    <svg viewBox="0 0 14 14" fill="none"><rect x="1.2" y="1.2" width="11.6" height="11.6" rx="2.2" stroke="currentColor" stroke-width="1.1"/><circle cx="4.7" cy="4.7" r=".9" fill="currentColor"/><circle cx="9.3" cy="9.3" r=".9" fill="currentColor"/><circle cx="9.3" cy="4.7" r=".9" fill="currentColor"/></svg>
+  </div>
+  <p>Крутим жребий…</p>
+</div>
 
 <div class="modal" id="modal" hidden>
   <div class="backdrop" data-close></div>
@@ -867,26 +886,9 @@
           <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.1"/></svg>
         </a>
         <button class="link-btn" type="button" id="mTrashBtn">В корзину</button>
+        <button class="link-btn" type="button" id="mRemoveBtn" hidden>Убрать из раздела</button>
         <button class="text-link" type="button" id="rerollBtn" style="background:none;border:0;border-bottom:1px solid var(--line-strong);padding:0 0 3px;cursor:pointer;font-family:inherit">Ещё вариант</button>
       </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal" id="authModal" hidden>
-  <div class="backdrop" data-close></div>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <button class="close" type="button" data-close aria-label="Закрыть">
-      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg>
-    </button>
-    <p class="eyebrow">Закрытый раздел</p>
-    <h2 id="authTitle">Введите код</h2>
-    <p class="dialog-sub">Код открывает личные списки: «Просмотрено», «Лист ожидания» и «Корзину». Он спрашивается один раз за сессию.</p>
-    <input class="auth-input" id="authInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Код доступа">
-    <p class="auth-error" id="authError" hidden>Неверный код. Попробуй ещё раз.</p>
-    <div class="dialog-actions">
-      <button class="btn" type="button" id="authOk">Войти</button>
-      <button class="link-btn" type="button" id="authCancel">Отмена</button>
     </div>
   </div>
 </div>
@@ -973,7 +975,23 @@
       <button class="link-btn" type="button" id="syncClear">Удалить токен</button>
       <button class="link-btn" type="button" id="syncCancel">Закрыть</button>
     </div>
-    <p class="sync-note">Создать fine-grained token: <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens ↗</a>. Нужен доступ только к репозиторию <code>movies</code> и право <code>Contents: Read and write</code>. Файл <code>data/watched.json</code> публичный, как и сам сайт; код 1212 — простая защита от случайных изменений, а не полноценный пароль.</p>
+    <p class="sync-note">Создать fine-grained token: <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens ↗</a>. Нужен доступ только к репозиторию <code>movies</code> и право <code>Contents: Read and write</code>. Файл <code>data/watched.json</code> публичный, как и сам сайт.</p>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <button class="close" type="button" data-close aria-label="Закрыть">
+      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <p class="eyebrow">Подтверждение</p>
+    <h2 id="confirmTitle">Переместить?</h2>
+    <p class="dialog-sub" id="confirmText"></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="confirmOk">Переместить</button>
+      <button class="link-btn" type="button" id="confirmCancel">Отмена</button>
+    </div>
   </div>
 </div>
 
@@ -1011,15 +1029,24 @@ const DATA = __DATA__;
   const mWaitBtn = document.getElementById('mWaitBtn');
   const mGoodBtn = document.getElementById('mGoodBtn');
   const mTrashBtn = document.getElementById('mTrashBtn');
+  const mRemoveBtn = document.getElementById('mRemoveBtn');
   const mWaitView = document.getElementById('mWaitView');
   const mWaitViewText = document.getElementById('mWaitViewText');
   const mGoodView = document.getElementById('mGoodView');
   const mGoodViewText = document.getElementById('mGoodViewText');
-  const authModal = document.getElementById('authModal');
-  const authInput = document.getElementById('authInput');
-  const authError = document.getElementById('authError');
-  const authOk = document.getElementById('authOk');
-  const authCancel = document.getElementById('authCancel');
+  const statFilms = document.getElementById('statFilms');
+  const statSeries = document.getElementById('statSeries');
+  const statCartoons = document.getElementById('statCartoons');
+  const statAnime = document.getElementById('statAnime');
+  const topCount = document.getElementById('topCount');
+  const footerCount = document.getElementById('footerCount');
+  const strip = document.getElementById('strip');
+  const rollOverlay = document.getElementById('rollOverlay');
+  const confirmModal = document.getElementById('confirmModal');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmText = document.getElementById('confirmText');
+  const confirmOk = document.getElementById('confirmOk');
+  const confirmCancel = document.getElementById('confirmCancel');
   const watchModal = document.getElementById('watchModal');
   const wTitle = document.getElementById('wTitle');
   const wOrig = document.getElementById('wOrig');
@@ -1057,17 +1084,14 @@ const DATA = __DATA__;
   const syncState = document.getElementById('syncState');
   const rain = document.getElementById('rain');
   const toast = document.getElementById('toast');
-  const total = DATA.length;
   const state = { filter: 'all', q: '', sort: 'year' };
   let current = DATA.slice();
   let lastPick = null;
   let lastFocus = null;
   let detailId = null;
 
-  const ACCESS_CODE = '1212';
   const LS_STATE = 'polka:watched';
   const LS_TOKEN = 'polka:gh-token';
-  const SS_UNLOCK = 'polka:unlocked';
   const REPO = 'DmitryBylatov/movies';
   const BRANCH = 'main';
   const WATCHED_PATH = 'data/watched.json';
@@ -1075,6 +1099,9 @@ const DATA = __DATA__;
   const API_CONTENTS = 'https://api.github.com/repos/' + REPO + '/contents/' + WATCHED_PATH;
   const API_REPO = 'https://api.github.com/repos/' + REPO;
   const STATUSES = ['watched', 'waitlist', 'good', 'trash'];
+  const STATUS_TITLES = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годнота»', trash: '«Корзина»' };
+  const STATUS_TARGETS = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годноту»', trash: '«Корзину»' };
+  const STATUS_REMOVE_LABELS = { watched: 'из просмотренного', waitlist: 'из листа ожидания', good: 'из годноты' };
   const GOOD_CRITERIA = [
     ['story', 'Сюжет'],
     ['characters', 'Персонажи'],
@@ -1084,7 +1111,8 @@ const DATA = __DATA__;
   const initial = loadState();
   let entries = initial.entries;
   let deleted = initial.deleted;
-  let authResolve = null;
+  let confirmResolve = null;
+  let rolling = false;
   let ratingTarget = null;
   let selectedRating = 0;
   let goodTarget = null;
@@ -1230,7 +1258,6 @@ const DATA = __DATA__;
     writeStore('local', LS_STATE, JSON.stringify({ entries, deleted }));
   }
   function getToken() { return readStore('local', LS_TOKEN) || ''; }
-  function isUnlocked() { return readStore('session', SS_UNLOCK) === '1'; }
   function showToast(text) {
     toast.textContent = text;
     toast.classList.add('show');
@@ -1301,9 +1328,24 @@ const DATA = __DATA__;
     }
   }
 
+  function updateStats() {
+    const free = DATA.filter((f) => !entries[f.id]);
+    const counts = { film: 0, series: 0, cartoon: 0, anime: 0 };
+    for (const film of free) counts[category(film)]++;
+    if (statFilms) statFilms.textContent = String(counts.film);
+    if (statSeries) statSeries.textContent = String(counts.series);
+    if (statCartoons) statCartoons.textContent = String(counts.cartoon);
+    if (statAnime) statAnime.textContent = String(counts.anime);
+    const label = free.length + ' ' + plural(free.length, ['название', 'названия', 'названий']);
+    if (topCount) topCount.textContent = label;
+    if (footerCount) footerCount.textContent = label;
+    return free.length;
+  }
+
   function apply() {
     const q = state.q.trim().toLowerCase();
     const personal = isPersonal(state.filter);
+    const remaining = updateStats();
     current = DATA.filter((f) => {
       const e = entries[f.id];
       if (personal) {
@@ -1357,8 +1399,8 @@ const DATA = __DATA__;
     else if (state.filter === 'waitlist') label = 'В листе ожидания ' + current.length;
     else if (state.filter === 'good') label = 'Годнота ' + current.length;
     else if (state.filter === 'trash') label = 'В корзине ' + current.length;
-    else if (q || state.filter !== 'all') label = 'Показано ' + current.length + ' из ' + total;
-    else label = current.length + ' ' + plural(current.length, ['название', 'названия', 'названий']);
+    else if (q || state.filter !== 'all') label = 'Показано ' + current.length + ' из ' + remaining;
+    else label = remaining + ' ' + plural(remaining, ['название', 'названия', 'названий']);
     if (personal && q) label += ' из ' + countStatus(state.filter);
     countLabel.textContent = label;
 
@@ -1386,33 +1428,47 @@ const DATA = __DATA__;
     }
   }
 
-  function ensureUnlocked() {
-    if (isUnlocked()) return Promise.resolve(true);
+  function askConfirm(title, text, okLabel) {
+    if (confirmResolve) resolveConfirm(false);
+    confirmTitle.textContent = title;
+    confirmText.textContent = text;
+    confirmOk.textContent = okLabel || 'Подтвердить';
     return new Promise((resolve) => {
-      authResolve = resolve;
-      authInput.value = '';
-      authError.hidden = true;
-      openDialog(authModal);
-      setTimeout(() => authInput.focus(), 60);
+      confirmResolve = resolve;
+      openDialog(confirmModal);
+      setTimeout(() => confirmOk.focus(), 60);
     });
   }
 
-  function resolveAuth(ok) {
-    const resolve = authResolve;
-    authResolve = null;
-    closeDialog(authModal);
+  function resolveConfirm(ok) {
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    closeDialog(confirmModal);
     if (resolve) resolve(ok);
   }
 
-  function submitAuth() {
-    if (authInput.value.trim() === ACCESS_CODE) {
-      writeStore('session', SS_UNLOCK, '1');
-      resolveAuth(true);
-      return;
-    }
-    authError.hidden = false;
-    authInput.value = '';
-    authInput.focus();
+  async function confirmMove(id, target) {
+    const entry = entries[id];
+    if (!entry || entry.status === target) return true;
+    const film = DATA.find((x) => x.id === id);
+    const title = film ? '«' + film.title + '»' : 'Это произведение';
+    return askConfirm(
+      'Переместить произведение?',
+      title + ' сейчас в разделе ' + STATUS_TITLES[entry.status] + '. Переместить в ' + STATUS_TARGETS[target] + '?',
+      'Переместить'
+    );
+  }
+
+  async function confirmRemove(id) {
+    const entry = entries[id];
+    if (!entry || entry.status === 'trash') return true;
+    const film = DATA.find((x) => x.id === id);
+    const title = film ? '«' + film.title + '»' : 'Это произведение';
+    return askConfirm(
+      'Убрать из раздела?',
+      'Убрать ' + title + ' ' + STATUS_REMOVE_LABELS[entry.status] + '? Произведение вернётся в общую коллекцию.',
+      'Убрать'
+    );
   }
 
   function detailActions(f) {
@@ -1421,6 +1477,8 @@ const DATA = __DATA__;
     mWaitBtn.textContent = status === 'waitlist' ? 'Изменить заметку' : 'В лист ожидания';
     mGoodBtn.textContent = status === 'good' ? 'Изменить оценку' : 'В годноту';
     mTrashBtn.textContent = status === 'trash' ? 'Вернуть в коллекцию' : 'В корзину';
+    mRemoveBtn.hidden = !status || status === 'trash';
+    if (!mRemoveBtn.hidden) mRemoveBtn.textContent = 'Убрать ' + STATUS_REMOVE_LABELS[status];
     if (status === 'waitlist') {
       mWaitView.hidden = false;
       mWaitViewText.textContent = entries[f.id].note || 'Без заметки.';
@@ -1725,10 +1783,12 @@ const DATA = __DATA__;
     mLink.href = f.url;
   }
 
-  function pickRandom() {
-    const pool = current;
+  async function pickRandom() {
+    if (rolling) return;
+    let pool = current.filter((f) => !entries[f.id]);
+    if (!pool.length) pool = DATA.filter((f) => !entries[f.id]);
     if (!pool.length) {
-      showToast(state.filter === 'watched' ? 'Пока ничего не просмотрено.' : state.filter === 'waitlist' ? 'Лист ожидания пуст.' : state.filter === 'trash' ? 'Корзина пуста.' : 'Нет произведений для выбора.');
+      showToast('Все произведения уже разобраны по личным спискам.');
       return;
     }
     let f = pool[Math.floor(Math.random() * pool.length)];
@@ -1737,19 +1797,37 @@ const DATA = __DATA__;
       while (f.id === lastPick && guard++ < 12) f = pool[Math.floor(Math.random() * pool.length)];
     }
     lastPick = f.id;
+    rolling = true;
+    let reduceMotion = false;
+    try {
+      reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {}
+    if (!reduceMotion && rollOverlay) {
+      rollOverlay.hidden = false;
+      requestAnimationFrame(() => rollOverlay.classList.add('is-on'));
+      await new Promise((resolve) => setTimeout(resolve, 980));
+      rollOverlay.classList.remove('is-on');
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      rollOverlay.hidden = true;
+    }
     fillModal(f, true);
     openDialog(modal);
+    rolling = false;
   }
 
-  function moveToTrash() {
+  async function moveToTrash() {
     if (!detailId) return;
     const id = detailId;
     const status = statusOf(id);
     if (status === 'trash') {
+      const ok = await askConfirm('Вернуть в коллекцию?', 'Произведение снова появится в общей коллекции.', 'Вернуть');
+      if (!ok) return;
       delete entries[id];
       deleted[id] = new Date().toISOString();
       showToast('Возвращено в коллекцию');
     } else {
+      const ok = await confirmMove(id, 'trash');
+      if (!ok) return;
       entries[id] = { status: 'trash', updatedAt: new Date().toISOString() };
       delete deleted[id];
       showToast('Убрано в корзину');
@@ -1758,7 +1836,7 @@ const DATA = __DATA__;
     closeDialog(modal);
     detailId = null;
     apply();
-    syncWatched();
+    await syncWatched();
   }
 
   function initRain() {
@@ -1789,13 +1867,8 @@ const DATA = __DATA__;
   }
 
   document.querySelectorAll('.filter').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const next = btn.dataset.filter;
-      if (isPersonal(next)) {
-        const ok = await ensureUnlocked();
-        if (!ok) return;
-      }
-      state.filter = next;
+    btn.addEventListener('click', () => {
+      state.filter = btn.dataset.filter;
       document.querySelectorAll('.filter').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       apply();
     });
@@ -1815,6 +1888,16 @@ const DATA = __DATA__;
     document.querySelectorAll('.filter').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
     apply();
     searchInput.focus();
+  });
+
+  if (strip) strip.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-id]');
+    if (!link) return;
+    e.preventDefault();
+    const f = DATA.find((x) => x.id === link.dataset.id);
+    if (!f) return;
+    fillModal(f, false);
+    openDialog(modal);
   });
 
   grid.addEventListener('click', (e) => {
@@ -1837,48 +1920,51 @@ const DATA = __DATA__;
     openDialog(modal);
   });
 
-  mWatch.addEventListener('click', async () => {
+  mWatch.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     const id = detailId;
     closeDialog(modal);
     detailId = null;
     openRating(id);
   });
 
-  mWaitBtn.addEventListener('click', async () => {
+  mWaitBtn.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     const id = detailId;
     closeDialog(modal);
     detailId = null;
     openWaitlist(id);
   });
 
-  mGoodBtn.addEventListener('click', async () => {
+  mGoodBtn.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     const id = detailId;
     closeDialog(modal);
     detailId = null;
     openGood(id);
   });
 
-  mTrashBtn.addEventListener('click', async () => {
+  mTrashBtn.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     moveToTrash();
   });
 
-  authOk.addEventListener('click', submitAuth);
-  authInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); submitAuth(); }
+  mRemoveBtn.addEventListener('click', async () => {
+    if (!detailId) return;
+    const id = detailId;
+    const entry = entries[id];
+    if (!entry || entry.status === 'trash') return;
+    const ok = await confirmRemove(id);
+    if (!ok) return;
+    delete entries[id];
+    deleted[id] = new Date().toISOString();
+    saveLocal();
+    closeDialog(modal);
+    detailId = null;
+    apply();
+    showToast('Возвращено в общую коллекцию');
+    await syncWatched();
   });
-  authCancel.addEventListener('click', () => resolveAuth(false));
 
   wScale.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-v]');
@@ -1895,6 +1981,7 @@ const DATA = __DATA__;
   wSave.addEventListener('click', async () => {
     if (!ratingTarget || !selectedRating) return;
     const id = ratingTarget.id;
+    if (!(await confirmMove(id, 'watched'))) return;
     entries[id] = { status: 'watched', rating: selectedRating, updatedAt: new Date().toISOString() };
     delete deleted[id];
     saveLocal();
@@ -1908,6 +1995,7 @@ const DATA = __DATA__;
   wRemove.addEventListener('click', async () => {
     if (!ratingTarget) return;
     const id = ratingTarget.id;
+    if (!(await confirmRemove(id))) return;
     delete entries[id];
     deleted[id] = new Date().toISOString();
     saveLocal();
@@ -1923,6 +2011,7 @@ const DATA = __DATA__;
   waitSave.addEventListener('click', async () => {
     if (!detailId) return;
     const id = detailId;
+    if (!(await confirmMove(id, 'waitlist'))) return;
     entries[id] = { status: 'waitlist', note: waitNote.value.trim(), updatedAt: new Date().toISOString() };
     delete deleted[id];
     saveLocal();
@@ -1936,6 +2025,7 @@ const DATA = __DATA__;
   waitRemove.addEventListener('click', async () => {
     if (!detailId) return;
     const id = detailId;
+    if (!(await confirmRemove(id))) return;
     delete entries[id];
     deleted[id] = new Date().toISOString();
     saveLocal();
@@ -1971,6 +2061,7 @@ const DATA = __DATA__;
       scores[key] = value;
     }
     const id = goodTarget.id;
+    if (!(await confirmMove(id, 'good'))) return;
     entries[id] = {
       status: 'good',
       scores,
@@ -1989,6 +2080,7 @@ const DATA = __DATA__;
   goodRemove.addEventListener('click', async () => {
     if (!goodTarget) return;
     const id = goodTarget.id;
+    if (!(await confirmRemove(id))) return;
     delete entries[id];
     deleted[id] = new Date().toISOString();
     saveLocal();
@@ -2003,17 +2095,20 @@ const DATA = __DATA__;
 
   closeBtn.addEventListener('click', () => closeDialog(modal));
   modal.querySelector('[data-close]').addEventListener('click', () => { detailId = null; closeDialog(modal); });
-  [authModal, watchModal, waitModal, goodModal, syncModal].forEach((el) => {
+  [watchModal, waitModal, goodModal, syncModal, confirmModal].forEach((el) => {
     el.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (el === authModal) resolveAuth(false);
-        else if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
+        if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
         else if (el === waitModal) { detailId = null; closeDialog(waitModal); }
         else if (el === goodModal) { goodTarget = null; closeDialog(goodModal); }
+        else if (el === confirmModal) resolveConfirm(false);
         else closeDialog(syncModal);
       });
     });
   });
+
+  confirmOk.addEventListener('click', () => resolveConfirm(true));
+  confirmCancel.addEventListener('click', () => resolveConfirm(false));
 
   syncOpen.addEventListener('click', (e) => { e.preventDefault(); openSync(); });
   syncCancel.addEventListener('click', () => closeDialog(syncModal));
@@ -2058,7 +2153,7 @@ const DATA = __DATA__;
   rerollBtn.addEventListener('click', pickRandom);
 
   const closeTopDialog = () => {
-    if (!authModal.hidden) { resolveAuth(false); return true; }
+    if (!confirmModal.hidden) { resolveConfirm(false); return true; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return true; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return true; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return true; }
@@ -2078,7 +2173,7 @@ const DATA = __DATA__;
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!authModal.hidden) { resolveAuth(false); return; }
+    if (!confirmModal.hidden) { resolveConfirm(false); return; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return; }

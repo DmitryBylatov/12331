@@ -29,15 +29,24 @@ const DATA = __DATA__;
   const mWaitBtn = document.getElementById('mWaitBtn');
   const mGoodBtn = document.getElementById('mGoodBtn');
   const mTrashBtn = document.getElementById('mTrashBtn');
+  const mRemoveBtn = document.getElementById('mRemoveBtn');
   const mWaitView = document.getElementById('mWaitView');
   const mWaitViewText = document.getElementById('mWaitViewText');
   const mGoodView = document.getElementById('mGoodView');
   const mGoodViewText = document.getElementById('mGoodViewText');
-  const authModal = document.getElementById('authModal');
-  const authInput = document.getElementById('authInput');
-  const authError = document.getElementById('authError');
-  const authOk = document.getElementById('authOk');
-  const authCancel = document.getElementById('authCancel');
+  const statFilms = document.getElementById('statFilms');
+  const statSeries = document.getElementById('statSeries');
+  const statCartoons = document.getElementById('statCartoons');
+  const statAnime = document.getElementById('statAnime');
+  const topCount = document.getElementById('topCount');
+  const footerCount = document.getElementById('footerCount');
+  const strip = document.getElementById('strip');
+  const rollOverlay = document.getElementById('rollOverlay');
+  const confirmModal = document.getElementById('confirmModal');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmText = document.getElementById('confirmText');
+  const confirmOk = document.getElementById('confirmOk');
+  const confirmCancel = document.getElementById('confirmCancel');
   const watchModal = document.getElementById('watchModal');
   const wTitle = document.getElementById('wTitle');
   const wOrig = document.getElementById('wOrig');
@@ -75,17 +84,14 @@ const DATA = __DATA__;
   const syncState = document.getElementById('syncState');
   const rain = document.getElementById('rain');
   const toast = document.getElementById('toast');
-  const total = DATA.length;
   const state = { filter: 'all', q: '', sort: 'year' };
   let current = DATA.slice();
   let lastPick = null;
   let lastFocus = null;
   let detailId = null;
 
-  const ACCESS_CODE = '1212';
   const LS_STATE = 'polka:watched';
   const LS_TOKEN = 'polka:gh-token';
-  const SS_UNLOCK = 'polka:unlocked';
   const REPO = 'DmitryBylatov/movies';
   const BRANCH = 'main';
   const WATCHED_PATH = 'data/watched.json';
@@ -93,6 +99,9 @@ const DATA = __DATA__;
   const API_CONTENTS = 'https://api.github.com/repos/' + REPO + '/contents/' + WATCHED_PATH;
   const API_REPO = 'https://api.github.com/repos/' + REPO;
   const STATUSES = ['watched', 'waitlist', 'good', 'trash'];
+  const STATUS_TITLES = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годнота»', trash: '«Корзина»' };
+  const STATUS_TARGETS = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годноту»', trash: '«Корзину»' };
+  const STATUS_REMOVE_LABELS = { watched: 'из просмотренного', waitlist: 'из листа ожидания', good: 'из годноты' };
   const GOOD_CRITERIA = [
     ['story', 'Сюжет'],
     ['characters', 'Персонажи'],
@@ -102,7 +111,8 @@ const DATA = __DATA__;
   const initial = loadState();
   let entries = initial.entries;
   let deleted = initial.deleted;
-  let authResolve = null;
+  let confirmResolve = null;
+  let rolling = false;
   let ratingTarget = null;
   let selectedRating = 0;
   let goodTarget = null;
@@ -248,7 +258,6 @@ const DATA = __DATA__;
     writeStore('local', LS_STATE, JSON.stringify({ entries, deleted }));
   }
   function getToken() { return readStore('local', LS_TOKEN) || ''; }
-  function isUnlocked() { return readStore('session', SS_UNLOCK) === '1'; }
   function showToast(text) {
     toast.textContent = text;
     toast.classList.add('show');
@@ -319,9 +328,24 @@ const DATA = __DATA__;
     }
   }
 
+  function updateStats() {
+    const free = DATA.filter((f) => !entries[f.id]);
+    const counts = { film: 0, series: 0, cartoon: 0, anime: 0 };
+    for (const film of free) counts[category(film)]++;
+    if (statFilms) statFilms.textContent = String(counts.film);
+    if (statSeries) statSeries.textContent = String(counts.series);
+    if (statCartoons) statCartoons.textContent = String(counts.cartoon);
+    if (statAnime) statAnime.textContent = String(counts.anime);
+    const label = free.length + ' ' + plural(free.length, ['название', 'названия', 'названий']);
+    if (topCount) topCount.textContent = label;
+    if (footerCount) footerCount.textContent = label;
+    return free.length;
+  }
+
   function apply() {
     const q = state.q.trim().toLowerCase();
     const personal = isPersonal(state.filter);
+    const remaining = updateStats();
     current = DATA.filter((f) => {
       const e = entries[f.id];
       if (personal) {
@@ -375,8 +399,8 @@ const DATA = __DATA__;
     else if (state.filter === 'waitlist') label = 'В листе ожидания ' + current.length;
     else if (state.filter === 'good') label = 'Годнота ' + current.length;
     else if (state.filter === 'trash') label = 'В корзине ' + current.length;
-    else if (q || state.filter !== 'all') label = 'Показано ' + current.length + ' из ' + total;
-    else label = current.length + ' ' + plural(current.length, ['название', 'названия', 'названий']);
+    else if (q || state.filter !== 'all') label = 'Показано ' + current.length + ' из ' + remaining;
+    else label = remaining + ' ' + plural(remaining, ['название', 'названия', 'названий']);
     if (personal && q) label += ' из ' + countStatus(state.filter);
     countLabel.textContent = label;
 
@@ -404,33 +428,47 @@ const DATA = __DATA__;
     }
   }
 
-  function ensureUnlocked() {
-    if (isUnlocked()) return Promise.resolve(true);
+  function askConfirm(title, text, okLabel) {
+    if (confirmResolve) resolveConfirm(false);
+    confirmTitle.textContent = title;
+    confirmText.textContent = text;
+    confirmOk.textContent = okLabel || 'Подтвердить';
     return new Promise((resolve) => {
-      authResolve = resolve;
-      authInput.value = '';
-      authError.hidden = true;
-      openDialog(authModal);
-      setTimeout(() => authInput.focus(), 60);
+      confirmResolve = resolve;
+      openDialog(confirmModal);
+      setTimeout(() => confirmOk.focus(), 60);
     });
   }
 
-  function resolveAuth(ok) {
-    const resolve = authResolve;
-    authResolve = null;
-    closeDialog(authModal);
+  function resolveConfirm(ok) {
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    closeDialog(confirmModal);
     if (resolve) resolve(ok);
   }
 
-  function submitAuth() {
-    if (authInput.value.trim() === ACCESS_CODE) {
-      writeStore('session', SS_UNLOCK, '1');
-      resolveAuth(true);
-      return;
-    }
-    authError.hidden = false;
-    authInput.value = '';
-    authInput.focus();
+  async function confirmMove(id, target) {
+    const entry = entries[id];
+    if (!entry || entry.status === target) return true;
+    const film = DATA.find((x) => x.id === id);
+    const title = film ? '«' + film.title + '»' : 'Это произведение';
+    return askConfirm(
+      'Переместить произведение?',
+      title + ' сейчас в разделе ' + STATUS_TITLES[entry.status] + '. Переместить в ' + STATUS_TARGETS[target] + '?',
+      'Переместить'
+    );
+  }
+
+  async function confirmRemove(id) {
+    const entry = entries[id];
+    if (!entry || entry.status === 'trash') return true;
+    const film = DATA.find((x) => x.id === id);
+    const title = film ? '«' + film.title + '»' : 'Это произведение';
+    return askConfirm(
+      'Убрать из раздела?',
+      'Убрать ' + title + ' ' + STATUS_REMOVE_LABELS[entry.status] + '? Произведение вернётся в общую коллекцию.',
+      'Убрать'
+    );
   }
 
   function detailActions(f) {
@@ -439,6 +477,8 @@ const DATA = __DATA__;
     mWaitBtn.textContent = status === 'waitlist' ? 'Изменить заметку' : 'В лист ожидания';
     mGoodBtn.textContent = status === 'good' ? 'Изменить оценку' : 'В годноту';
     mTrashBtn.textContent = status === 'trash' ? 'Вернуть в коллекцию' : 'В корзину';
+    mRemoveBtn.hidden = !status || status === 'trash';
+    if (!mRemoveBtn.hidden) mRemoveBtn.textContent = 'Убрать ' + STATUS_REMOVE_LABELS[status];
     if (status === 'waitlist') {
       mWaitView.hidden = false;
       mWaitViewText.textContent = entries[f.id].note || 'Без заметки.';
@@ -743,10 +783,12 @@ const DATA = __DATA__;
     mLink.href = f.url;
   }
 
-  function pickRandom() {
-    const pool = current;
+  async function pickRandom() {
+    if (rolling) return;
+    let pool = current.filter((f) => !entries[f.id]);
+    if (!pool.length) pool = DATA.filter((f) => !entries[f.id]);
     if (!pool.length) {
-      showToast(state.filter === 'watched' ? 'Пока ничего не просмотрено.' : state.filter === 'waitlist' ? 'Лист ожидания пуст.' : state.filter === 'trash' ? 'Корзина пуста.' : 'Нет произведений для выбора.');
+      showToast('Все произведения уже разобраны по личным спискам.');
       return;
     }
     let f = pool[Math.floor(Math.random() * pool.length)];
@@ -755,19 +797,37 @@ const DATA = __DATA__;
       while (f.id === lastPick && guard++ < 12) f = pool[Math.floor(Math.random() * pool.length)];
     }
     lastPick = f.id;
+    rolling = true;
+    let reduceMotion = false;
+    try {
+      reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {}
+    if (!reduceMotion && rollOverlay) {
+      rollOverlay.hidden = false;
+      requestAnimationFrame(() => rollOverlay.classList.add('is-on'));
+      await new Promise((resolve) => setTimeout(resolve, 980));
+      rollOverlay.classList.remove('is-on');
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      rollOverlay.hidden = true;
+    }
     fillModal(f, true);
     openDialog(modal);
+    rolling = false;
   }
 
-  function moveToTrash() {
+  async function moveToTrash() {
     if (!detailId) return;
     const id = detailId;
     const status = statusOf(id);
     if (status === 'trash') {
+      const ok = await askConfirm('Вернуть в коллекцию?', 'Произведение снова появится в общей коллекции.', 'Вернуть');
+      if (!ok) return;
       delete entries[id];
       deleted[id] = new Date().toISOString();
       showToast('Возвращено в коллекцию');
     } else {
+      const ok = await confirmMove(id, 'trash');
+      if (!ok) return;
       entries[id] = { status: 'trash', updatedAt: new Date().toISOString() };
       delete deleted[id];
       showToast('Убрано в корзину');
@@ -776,7 +836,7 @@ const DATA = __DATA__;
     closeDialog(modal);
     detailId = null;
     apply();
-    syncWatched();
+    await syncWatched();
   }
 
   function initRain() {
@@ -807,13 +867,8 @@ const DATA = __DATA__;
   }
 
   document.querySelectorAll('.filter').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const next = btn.dataset.filter;
-      if (isPersonal(next)) {
-        const ok = await ensureUnlocked();
-        if (!ok) return;
-      }
-      state.filter = next;
+    btn.addEventListener('click', () => {
+      state.filter = btn.dataset.filter;
       document.querySelectorAll('.filter').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       apply();
     });
@@ -833,6 +888,16 @@ const DATA = __DATA__;
     document.querySelectorAll('.filter').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
     apply();
     searchInput.focus();
+  });
+
+  if (strip) strip.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-id]');
+    if (!link) return;
+    e.preventDefault();
+    const f = DATA.find((x) => x.id === link.dataset.id);
+    if (!f) return;
+    fillModal(f, false);
+    openDialog(modal);
   });
 
   grid.addEventListener('click', (e) => {
@@ -855,48 +920,51 @@ const DATA = __DATA__;
     openDialog(modal);
   });
 
-  mWatch.addEventListener('click', async () => {
+  mWatch.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     const id = detailId;
     closeDialog(modal);
     detailId = null;
     openRating(id);
   });
 
-  mWaitBtn.addEventListener('click', async () => {
+  mWaitBtn.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     const id = detailId;
     closeDialog(modal);
     detailId = null;
     openWaitlist(id);
   });
 
-  mGoodBtn.addEventListener('click', async () => {
+  mGoodBtn.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     const id = detailId;
     closeDialog(modal);
     detailId = null;
     openGood(id);
   });
 
-  mTrashBtn.addEventListener('click', async () => {
+  mTrashBtn.addEventListener('click', () => {
     if (!detailId) return;
-    const ok = await ensureUnlocked();
-    if (!ok) return;
     moveToTrash();
   });
 
-  authOk.addEventListener('click', submitAuth);
-  authInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); submitAuth(); }
+  mRemoveBtn.addEventListener('click', async () => {
+    if (!detailId) return;
+    const id = detailId;
+    const entry = entries[id];
+    if (!entry || entry.status === 'trash') return;
+    const ok = await confirmRemove(id);
+    if (!ok) return;
+    delete entries[id];
+    deleted[id] = new Date().toISOString();
+    saveLocal();
+    closeDialog(modal);
+    detailId = null;
+    apply();
+    showToast('Возвращено в общую коллекцию');
+    await syncWatched();
   });
-  authCancel.addEventListener('click', () => resolveAuth(false));
 
   wScale.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-v]');
@@ -913,6 +981,7 @@ const DATA = __DATA__;
   wSave.addEventListener('click', async () => {
     if (!ratingTarget || !selectedRating) return;
     const id = ratingTarget.id;
+    if (!(await confirmMove(id, 'watched'))) return;
     entries[id] = { status: 'watched', rating: selectedRating, updatedAt: new Date().toISOString() };
     delete deleted[id];
     saveLocal();
@@ -926,6 +995,7 @@ const DATA = __DATA__;
   wRemove.addEventListener('click', async () => {
     if (!ratingTarget) return;
     const id = ratingTarget.id;
+    if (!(await confirmRemove(id))) return;
     delete entries[id];
     deleted[id] = new Date().toISOString();
     saveLocal();
@@ -941,6 +1011,7 @@ const DATA = __DATA__;
   waitSave.addEventListener('click', async () => {
     if (!detailId) return;
     const id = detailId;
+    if (!(await confirmMove(id, 'waitlist'))) return;
     entries[id] = { status: 'waitlist', note: waitNote.value.trim(), updatedAt: new Date().toISOString() };
     delete deleted[id];
     saveLocal();
@@ -954,6 +1025,7 @@ const DATA = __DATA__;
   waitRemove.addEventListener('click', async () => {
     if (!detailId) return;
     const id = detailId;
+    if (!(await confirmRemove(id))) return;
     delete entries[id];
     deleted[id] = new Date().toISOString();
     saveLocal();
@@ -989,6 +1061,7 @@ const DATA = __DATA__;
       scores[key] = value;
     }
     const id = goodTarget.id;
+    if (!(await confirmMove(id, 'good'))) return;
     entries[id] = {
       status: 'good',
       scores,
@@ -1007,6 +1080,7 @@ const DATA = __DATA__;
   goodRemove.addEventListener('click', async () => {
     if (!goodTarget) return;
     const id = goodTarget.id;
+    if (!(await confirmRemove(id))) return;
     delete entries[id];
     deleted[id] = new Date().toISOString();
     saveLocal();
@@ -1021,17 +1095,20 @@ const DATA = __DATA__;
 
   closeBtn.addEventListener('click', () => closeDialog(modal));
   modal.querySelector('[data-close]').addEventListener('click', () => { detailId = null; closeDialog(modal); });
-  [authModal, watchModal, waitModal, goodModal, syncModal].forEach((el) => {
+  [watchModal, waitModal, goodModal, syncModal, confirmModal].forEach((el) => {
     el.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (el === authModal) resolveAuth(false);
-        else if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
+        if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
         else if (el === waitModal) { detailId = null; closeDialog(waitModal); }
         else if (el === goodModal) { goodTarget = null; closeDialog(goodModal); }
+        else if (el === confirmModal) resolveConfirm(false);
         else closeDialog(syncModal);
       });
     });
   });
+
+  confirmOk.addEventListener('click', () => resolveConfirm(true));
+  confirmCancel.addEventListener('click', () => resolveConfirm(false));
 
   syncOpen.addEventListener('click', (e) => { e.preventDefault(); openSync(); });
   syncCancel.addEventListener('click', () => closeDialog(syncModal));
@@ -1076,7 +1153,7 @@ const DATA = __DATA__;
   rerollBtn.addEventListener('click', pickRandom);
 
   const closeTopDialog = () => {
-    if (!authModal.hidden) { resolveAuth(false); return true; }
+    if (!confirmModal.hidden) { resolveConfirm(false); return true; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return true; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return true; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return true; }
@@ -1096,7 +1173,7 @@ const DATA = __DATA__;
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!authModal.hidden) { resolveAuth(false); return; }
+    if (!confirmModal.hidden) { resolveConfirm(false); return; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return; }

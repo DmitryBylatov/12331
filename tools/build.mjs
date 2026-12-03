@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
@@ -7,7 +7,44 @@ const template = await readFile(path.join(root, "template.html"), "utf8");
 
 const stripIds = ["7378605", "628328", "7518867", "464475", "4541515", "6712328", "8958690", "9834156"];
 
-const films = payload.films.map((f) => {
+// Patches add or update titles without touching the base collection.
+// Personal lists are keyed by film id, so ids must stay stable across patches.
+async function loadPatches() {
+  const dir = path.join(root, "data", "patches");
+  let files = [];
+  try {
+    files = (await readdir(dir)).filter((name) => name.endsWith(".json")).sort();
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const file of files) {
+    try {
+      const parsed = JSON.parse(await readFile(path.join(dir, file), "utf8"));
+      const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.films) ? parsed.films : [];
+      for (const film of list) if (film && film.id) out.push(film);
+    } catch (error) {
+      console.warn(`patch ${file} skipped: ${error.message}`);
+    }
+  }
+  return out;
+}
+
+const patches = await loadPatches();
+const merged = payload.films.map((film) => ({ ...film }));
+const byId = new Map(merged.map((film, index) => [String(film.id), index]));
+for (const patch of patches) {
+  const id = String(patch.id);
+  if (byId.has(id)) {
+    const index = byId.get(id);
+    merged[index] = { ...merged[index], ...patch, id };
+  } else {
+    byId.set(id, merged.length);
+    merged.push({ ...patch, id });
+  }
+}
+
+const films = merged.map((f) => {
   const out = { ...f };
   if (out.id === "5782342") out.title = "Angry Birds 3";
   if (out.posterFile) out.posterFile = out.posterFile.replace(/\\/g, "/");
@@ -58,7 +95,7 @@ const strip = stripIds
   .filter((f) => f && f.posterFile)
   .map(
     (f) =>
-      `        <a href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Открыть «${esc(f.title)}» на Кинопоиске"><img src="${esc(f.posterFile)}" alt="Постер «${esc(f.title)}»" loading="eager" decoding="async"></a>`
+      `        <a href="${esc(f.url)}" data-id="${esc(f.id)}" aria-label="Открыть карточку «${esc(f.title)}»"><img src="${esc(f.posterFile)}" alt="Постер «${esc(f.title)}»" loading="eager" decoding="async"></a>`
   )
   .join("\n");
 
@@ -79,4 +116,4 @@ const html = template
   .replaceAll("__STRIP__", strip);
 
 await writeFile(path.join(root, "index.html"), html, "utf8");
-console.log(`index.html written: ${total} titles (${filmCount} films, ${seriesCount} series, ${cartoonCount} cartoons, ${animeCount} anime), avg ${avg}, ${rated.length} rated`);
+console.log(`index.html written: ${total} titles (${filmCount} films, ${seriesCount} series, ${cartoonCount} cartoons, ${animeCount} anime), avg ${avg}, ${rated.length} rated, ${patches.length} patch titles`);

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js")</script>
+  <title>Приватность — Причал</title>
+  <meta name="description" content="Как Причал, Полка и Морошка обращаются с данными: без аккаунтов, рекламы, трекеров и серверной синхронизации.">
+  <link rel="canonical" href="https://dmitrybylatov.github.io/movies/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Причал">
+  <meta property="og:title" content="Приватность — Причал">
+  <meta property="og:description" content="Как Причал, Полка и Морошка обращаются с данными.">
+  <meta property="og:url" content="https://dmitrybylatov.github.io/movies/privacy.html">
+  <meta property="og:image" content="https://dmitrybylatov.github.io/movies/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#101518">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" style="position:absolute;left:-9999px;top:0;padding:12px 16px;background:#e07a4a;color:#211f1a;z-index:100">К содержанию</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Причал — на главную">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" fill="none">
+          <path d="M5 20h22M8 11v9M16 11v9M24 11v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="24" cy="23" r="1.8"/>
+        </svg>
+        <span>Причал</span>
+      </a>
+
+      <nav class="nav" id="site-nav" aria-label="Основная навигация">
+        <a href="index.html#apps">Приложения</a>
+        <a href="index.html#about">О причале</a>
+        <a href="privacy.html" aria-current="page">Приватность</a>
+        <a class="nav-cta" href="https://t.me/dmitru_fairy" target="_blank" rel="noopener">
+          Telegram
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none">
+            <path d="M4 12 12 4M6 4h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </nav>
+
+      <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-controls="site-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="privacy-page">
+    <div class="wrap">
+      <div class="kicker">Приватность</div>
+      <h1>Данные остаются у вас</h1>
+      <p class="lede">Причал — статический сайт. На нём нет аккаунтов, форм и аналитики. Приложения Полка и Морошка тоже работают локально и не отправляют данные на сервер.</p>
+
+      <div class="privacy-grid">
+        <nav class="privacy-toc" aria-label="Содержание">
+          <a href="#site">Сайт</a>
+          <a href="#polka">Полка</a>
+          <a href="#moroshka">Морошка</a>
+          <a href="#apk">APK и установка</a>
+          <a href="#hosting">Хостинг</a>
+          <a href="#contact">Связь</a>
+        </nav>
+
+        <div class="privacy-body">
+          <section id="site">
+            <h2>Сайт</h2>
+            <p>На Причале нет аналитики, рекламных пикселей, cookie-баннеров и форм сбора данных. Сайт не запрашивает имя, почту или номер телефона.</p>
+            <p>Счётчики посещений пока не подключены. Если они появятся, эта страница будет обновлена до их запуска.</p>
+          </section>
+
+          <section id="polka">
+            <h2>Полка</h2>
+            <p>Личные списки, оценки и заметки хранятся в localStorage приложения на устройстве. Синхронизация между устройствами не используется.</p>
+            <ul>
+              <li>Нет аккаунта и входа.</li>
+              <li>Нет сетевых запросов для списков и оценок.</li>
+              <li>Нет рекламы и сторонней аналитики.</li>
+            </ul>
+          </section>
+
+          <section id="moroshka">
+            <h2>Морошка</h2>
+            <p>Прогресс, звёзды, опыт, имена героев и покупки хранятся в localStorage по ключу <span class="mono">moroshka_state_v3</span>. Данные не покидают устройство.</p>
+            <ul>
+              <li>Нет аккаунта, рекламы и таблиц лидеров.</li>
+              <li>Нет сетевых запросов и внешних скриптов.</li>
+              <li>Сброс прогресса доступен в настройках приложения.</li>
+            </ul>
+          </section>
+
+          <section id="apk">
+            <h2>APK и установка</h2>
+            <p>На сайте лежат debug-сборки APK. Они предназначены для ручной установки и тестирования. Android предупредит о запуске установщика из неизвестного источника — это ожидаемое поведение.</p>
+            <p>Сайт только отдаёт файл. Он не устанавливает приложения и не получает доступ к устройству.</p>
+          </section>
+
+          <section id="hosting">
+            <h2>Хостинг</h2>
+            <p>Сайт размещён на GitHub Pages. GitHub может обрабатывать технические данные запросов — IP-адрес, тип браузера, время обращения — по своей политике конфиденциальности. У владельца сайта нет доступа к персональным данным посетителей через GitHub Pages.</p>
+            <div class="note-box">Ссылки на Telegram ведут на внешний сервис. Сообщения в Telegram обрабатываются по правилам Telegram, а не этого сайта.</div>
+          </section>
+
+          <section id="contact">
+            <h2>Связь</h2>
+            <p>По вопросам приложений и сайта: <a href="https://t.me/dmitru_fairy" target="_blank" rel="noopener" style="color:#e07a4a">Telegram @dmitru_fairy</a>.</p>
+            <p>Страница обновлена 4 декабря 2026.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" fill="none">
+              <path d="M5 20h22M8 11v9M16 11v9M24 11v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="24" cy="23" r="1.8"/>
+            </svg>
+            <span>Причал</span>
+          </a>
+          <p>Android-приложения Дмитрия Булатова. Без магазина и лишних посредников.</p>
+        </div>
+
+        <div class="footer-links">
+          <div class="footer-col">
+            <h3>Приложения</h3>
+            <a href="apps/polka/index.html">Полка</a>
+            <a href="apps/moroshka/index.html">Морошка</a>
+          </div>
+          <div class="footer-col">
+            <h3>Сайт</h3>
+            <a href="index.html#about">О причале</a>
+            <a href="privacy.html">Приватность</a>
+          </div>
+          <div class="footer-col">
+            <h3>Связь</h3>
+            <a href="https://t.me/dmitru_fairy" target="_blank" rel="noopener">Telegram</a>
+            <span>@dmitru_fairy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Дмитрий Булатов</span>
+        <span>APK для Android · debug-сборки</span>
+        <a href="privacy.html">Как хранятся данные</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>

@@ -95,9 +95,31 @@
   .hero{padding:clamp(36px,5vw,64px) 0 0; position:relative; overflow:hidden}
   .hero-wrap{position:relative; z-index:1}
   .hero-top{
-    display:flex; align-items:center; justify-content:space-between;
-    gap:24px; flex-wrap:wrap; margin-bottom:44px;
+    display:flex; align-items:center; justify-content:flex-start;
+    gap:10px 12px; flex-wrap:wrap; margin-bottom:44px;
   }
+  .quick-links{display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0}
+  .quick-link{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; max-width:220px; padding:10px 14px;
+    border:1px dashed var(--line-strong); border-radius:5px;
+    background:rgba(242,236,225,.035); color:var(--muted);
+    font:inherit; font-size:12px; line-height:1.15; cursor:pointer;
+    transition:background .2s, border-color .2s, color .2s, filter .2s;
+  }
+  .quick-link:hover{border-color:rgba(216,164,92,.55); color:var(--ink-2); background:rgba(242,236,225,.06)}
+  .quick-link.is-empty .quick-link-label::before{
+    content:"+"; margin-right:6px; color:var(--amber); font-size:14px;
+  }
+  .quick-link.is-set{
+    border-style:solid; border-color:transparent;
+    background:var(--link-color); color:var(--link-ink); font-weight:600;
+  }
+  .quick-link.is-set:hover{filter:brightness(1.07); color:var(--link-ink)}
+  .quick-link.is-set .quick-link-label::before{content:none}
+  .quick-link-label{display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .quick-link:active,.quick-chip:active{transform:translateY(1px)}
+  .quick-link:focus-visible,.quick-chip:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
   .sr-only{
     position:absolute; width:1px; height:1px; padding:0; margin:-1px;
     overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
@@ -249,7 +271,50 @@
     flex:none; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase;
     color:var(--faint); margin-right:-8px;
   }
+  .toolbar-personal{display:flex; align-items:center; gap:16px}
   .toolbar-personal .sort{margin-left:auto}
+  .personal-head{flex:none; display:flex; flex-direction:column; gap:2px; min-width:92px}
+  .personal-title{font-size:12.5px; line-height:1.1; color:var(--ink-2); font-weight:600}
+  .personal-hint{font-size:8.5px; line-height:1.1; color:var(--faint); letter-spacing:.1em; text-transform:uppercase}
+  .personal-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; flex:1 1 auto; min-width:0}
+  .toolbar-personal .personal-card{
+    display:flex; align-items:center; gap:9px; min-width:0; min-height:52px;
+    padding:9px 10px; text-align:left;
+    border:1px solid var(--tone-border); border-radius:7px;
+    background:var(--tone-bg); color:var(--ink-2);
+    transition:background .2s, border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .toolbar-personal .personal-card:hover{background:var(--tone-bg-hover); border-color:var(--tone); color:var(--ink)}
+  .toolbar-personal .personal-card[aria-pressed="true"]{
+    background:var(--tone-bg-active); border-color:var(--tone); color:var(--ink);
+    box-shadow:inset 0 0 0 1px var(--tone-line);
+  }
+  .toolbar-personal .filter[aria-pressed="true"]::after{display:none}
+  .toolbar-personal .personal-card:active{transform:translateY(1px)}
+  .personal-icon{
+    flex:none; display:grid; place-items:center; width:26px; height:26px;
+    border-radius:6px; background:var(--tone-icon-bg); color:var(--tone);
+  }
+  .personal-icon svg{width:14px; height:14px}
+  .personal-copy{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1}
+  .personal-name{
+    font-size:11.5px; line-height:1.1; color:var(--ink-2);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .personal-sub{font-size:8px; line-height:1; color:var(--faint); letter-spacing:.055em; text-transform:uppercase}
+  .personal-card[aria-pressed="true"] .personal-name{color:var(--ink)}
+  .personal-card[aria-pressed="true"] .personal-sub{color:var(--tone)}
+  .toolbar-personal .personal-card .filter-count{
+    margin-left:auto; min-width:20px; height:20px; padding:0 5px;
+    background:var(--tone-badge); color:var(--tone); font-size:10px;
+  }
+  .toolbar-personal .personal-card[aria-pressed="true"] .filter-count{
+    background:var(--tone-badge); color:var(--tone);
+  }
+  .personal-card[data-tone="watched"]{--tone:#9ac7a8;--tone-bg:rgba(154,199,168,.065);--tone-bg-hover:rgba(154,199,168,.11);--tone-bg-active:rgba(154,199,168,.16);--tone-border:rgba(154,199,168,.2);--tone-line:rgba(154,199,168,.45);--tone-icon-bg:rgba(154,199,168,.13);--tone-badge:rgba(154,199,168,.16)}
+  .personal-card[data-tone="waitlist"]{--tone:#8fb4d9;--tone-bg:rgba(143,180,217,.065);--tone-bg-hover:rgba(143,180,217,.11);--tone-bg-active:rgba(143,180,217,.16);--tone-border:rgba(143,180,217,.2);--tone-line:rgba(143,180,217,.45);--tone-icon-bg:rgba(143,180,217,.13);--tone-badge:rgba(143,180,217,.16)}
+  .personal-card[data-tone="good"]{--tone:#d8a45c;--tone-bg:rgba(216,164,92,.065);--tone-bg-hover:rgba(216,164,92,.11);--tone-bg-active:rgba(216,164,92,.16);--tone-border:rgba(216,164,92,.22);--tone-line:rgba(216,164,92,.48);--tone-icon-bg:rgba(216,164,92,.13);--tone-badge:rgba(216,164,92,.16)}
+  .personal-card[data-tone="trash"]{--tone:#d89a8f;--tone-bg:rgba(216,154,143,.06);--tone-bg-hover:rgba(216,154,143,.1);--tone-bg-active:rgba(216,154,143,.15);--tone-border:rgba(216,154,143,.2);--tone-line:rgba(216,154,143,.43);--tone-icon-bg:rgba(216,154,143,.12);--tone-badge:rgba(216,154,143,.15)}
   .filters{display:flex; gap:2px; flex:none; flex-wrap:wrap}
   .filter{
     position:relative; background:none; border:0; border-radius:3px;
@@ -494,6 +559,27 @@
   .close:hover{color:var(--amber); border-color:rgba(216,164,92,.6); background:rgba(9,10,12,.85)}
   .close svg{width:13px; height:13px}
   .sheet-body .eyebrow{margin-bottom:16px}
+  .sheet-quick{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:-2px 0 18px; padding-right:34px; box-sizing:border-box}
+  .quick-chip{
+    display:inline-flex; align-items:center; gap:6px;
+    min-height:32px; padding:7px 10px;
+    border:1px solid var(--line-strong); border-radius:4px;
+    background:rgba(242,236,225,.035); color:var(--ink-2);
+    font:inherit; font-size:10.5px; line-height:1.15; text-decoration:none;
+    cursor:pointer; transition:background .2s, border-color .2s, color .2s, filter .2s;
+  }
+  .quick-chip:hover{background:rgba(242,236,225,.07); border-color:rgba(216,164,92,.5); color:var(--ink)}
+  .quick-chip svg{width:12px; height:12px; flex:none}
+  .quick-chip.is-link{
+    background:var(--amber); border-color:var(--amber); color:#191208; font-weight:600;
+  }
+  .quick-chip.is-link:hover{background:var(--amber-soft); border-color:var(--amber-soft); color:#191208}
+  .quick-chip.is-custom{
+    background:var(--link-color); border-color:transparent; color:var(--link-ink); font-weight:600;
+  }
+  .quick-chip.is-custom:hover{background:var(--link-color); filter:brightness(1.07); color:var(--link-ink)}
+  .m-quick-links{display:flex; flex-wrap:wrap; gap:7px}
+  .m-quick-links[hidden]{display:none}
   .sheet-body h2{
     font-size:clamp(34px,4vw,48px); line-height:1.02; margin:0;
     padding-right:22px; overflow-wrap:anywhere;
@@ -538,6 +624,33 @@
     cursor:pointer; transition:color .2s, border-color .2s;
   }
   .link-btn:hover{color:var(--ink); border-color:var(--amber)}
+  .link-dialog{width:min(520px,100%)}
+  .link-field{display:block; margin-top:16px; font-size:11px; color:var(--muted)}
+  .link-field input{
+    width:100%; margin-top:7px; padding:12px 13px; box-sizing:border-box;
+    background:rgba(0,0,0,.25); border:1px solid var(--line-strong); border-radius:6px;
+    color:var(--ink); font:inherit; font-size:13px; outline:none;
+    transition:border-color .2s;
+  }
+  .link-field input:focus{border-color:var(--amber)}
+  .link-field input::placeholder{color:var(--faint)}
+  .link-color-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:18px}
+  .link-color-label{font-size:11px; color:var(--muted)}
+  #linkColor{
+    width:38px; height:32px; padding:0; border:1px solid var(--line-strong);
+    border-radius:6px; background:none; cursor:pointer;
+  }
+  #linkColor::-webkit-color-swatch-wrapper{padding:2px}
+  #linkColor::-webkit-color-swatch{border:0; border-radius:4px}
+  .link-swatches{display:flex; flex-wrap:wrap; gap:7px}
+  .link-swatches button{
+    width:24px; height:24px; padding:0; border-radius:50%; cursor:pointer;
+    background:var(--swatch); border:1px solid rgba(255,255,255,.22);
+    transition:transform .15s, outline-color .15s;
+  }
+  .link-swatches button:hover{transform:scale(1.1)}
+  .link-swatches button[aria-pressed="true"]{outline:2px solid var(--ink); outline-offset:2px}
+  .link-error{font-size:11.5px; line-height:1.5; color:#e38b7a; margin:10px 0 0}
   .rating-kp{font-size:11px; color:var(--faint); margin:8px 0 0}
   .rating-scale{
     display:grid; grid-template-columns:repeat(10,minmax(0,1fr));
@@ -621,6 +734,9 @@
     .toolbar-label{display:none}
     .filters{flex:1 1 auto; min-width:0}
     .filter{padding:8px 9px; font-size:12px}
+    .toolbar-personal{flex-wrap:wrap}
+    .personal-grid{flex:1 1 100%; order:2; grid-template-columns:repeat(2,minmax(0,1fr))}
+    .toolbar-personal .sort{order:3; margin-left:auto}
     .search{order:3; flex:1 1 100%; max-width:none; margin-left:0}
     .sort{margin-left:auto}
     .sort-label{display:none}
@@ -666,16 +782,13 @@
     .filters::-webkit-scrollbar{display:none}
     .filter{flex:0 0 auto; padding:8px 9px}
     .search{margin-top:8px}
-    .toolbar-personal .filters{
-      display:grid; grid-template-columns:1fr 1fr; gap:2px;
-      overflow:visible; padding-bottom:0; margin-bottom:7px;
-    }
-    .toolbar-personal .filter{
-      display:flex; align-items:center; width:100%;
-      padding:8px 9px; text-align:left;
-    }
-    .toolbar-personal .filter-count{margin-left:auto}
-    .toolbar-personal .sort{width:100%; margin:0; justify-content:flex-end}
+    .quick-links{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; width:100%}
+    .quick-link{width:100%; max-width:none; min-height:42px; padding:9px 6px; font-size:10px}
+    .toolbar-personal{display:block}
+    .personal-head{flex-direction:row; align-items:baseline; gap:8px; min-width:0; margin-bottom:8px}
+    .personal-grid{grid-template-columns:1fr 1fr; gap:8px}
+    .toolbar-personal .personal-card{min-height:54px}
+    .toolbar-personal .sort{width:100%; margin:8px 0 0; justify-content:flex-end}
     .score-row{grid-template-columns:72px minmax(0,1fr); gap:8px}
     .score-scale{gap:3px}
     .score-scale button{font-size:9.5px}
@@ -732,6 +845,11 @@
     <div class="wrap hero-wrap">
       <h1 class="sr-only">Полка — кино, отложенное на потом</h1>
       <div class="hero-top">
+        <div class="quick-links" id="quickLinks" aria-label="Быстрые ссылки">
+          <button class="quick-link is-empty" type="button" data-link-slot="0"><span class="quick-link-label">Добавить ссылку</span></button>
+          <button class="quick-link is-empty" type="button" data-link-slot="1"><span class="quick-link-label">Добавить ссылку</span></button>
+          <button class="quick-link is-empty" type="button" data-link-slot="2"><span class="quick-link-label">Добавить ссылку</span></button>
+        </div>
         <button class="btn" id="randomBtn" type="button">
           <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="11.6" height="11.6" rx="2.2" stroke="currentColor" stroke-width="1.1"/><circle cx="4.7" cy="4.7" r=".9" fill="currentColor"/><circle cx="9.3" cy="9.3" r=".9" fill="currentColor"/><circle cx="9.3" cy="4.7" r=".9" fill="currentColor"/></svg>
           Выбрать фильм за меня
@@ -773,12 +891,31 @@
           </label>
         </div>
         <div class="toolbar-row toolbar-personal">
-          <span class="toolbar-label">Мои списки</span>
-          <div class="filters" role="group" aria-label="Мои списки">
-            <button class="filter" type="button" data-filter="watched" aria-pressed="false">Просмотрено <span class="filter-count" id="watchedCount">0</span></button>
-            <button class="filter" type="button" data-filter="waitlist" aria-pressed="false">Лист ожидания <span class="filter-count" id="waitlistCount">0</span></button>
-            <button class="filter" type="button" data-filter="good" aria-pressed="false" title="Реальная годнота">Годнота <span class="filter-count" id="goodCount">0</span></button>
-            <button class="filter" type="button" data-filter="trash" aria-pressed="false">Корзина <span class="filter-count" id="trashCount">0</span></button>
+          <div class="personal-head">
+            <span class="personal-title">Мои списки</span>
+            <span class="personal-hint">Личные папки</span>
+          </div>
+          <div class="personal-grid" role="group" aria-label="Мои списки">
+            <button class="filter personal-card" type="button" data-filter="watched" data-tone="watched" aria-pressed="false">
+              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2.2 7.2l3 3 6.6-6.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="personal-copy"><span class="personal-name">Просмотрено</span><span class="personal-sub">с оценкой</span></span>
+              <span class="filter-count" id="watchedCount">0</span>
+            </button>
+            <button class="filter personal-card" type="button" data-filter="waitlist" data-tone="waitlist" aria-pressed="false">
+              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.2"/><path d="M7 4.2v3.2l2.2 1.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+              <span class="personal-copy"><span class="personal-name">Лист ожидания</span><span class="personal-sub">отложено</span></span>
+              <span class="filter-count" id="waitlistCount">0</span>
+            </button>
+            <button class="filter personal-card" type="button" data-filter="good" data-tone="good" aria-pressed="false" title="Реальная годнота">
+              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1.7l1.55 3.15 3.48.5-2.52 2.45.6 3.47L7 9.63l-3.11 1.64.6-3.47L1.97 5.35l3.48-.5L7 1.7z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></span>
+              <span class="personal-copy"><span class="personal-name">Годнота</span><span class="personal-sub">любимое</span></span>
+              <span class="filter-count" id="goodCount">0</span>
+            </button>
+            <button class="filter personal-card" type="button" data-filter="trash" data-tone="trash" aria-pressed="false">
+              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2.4 4h9.2M5.2 4V2.7h3.6V4M4.1 4l.6 8.2h4.6L9.9 4M5.9 6.1v4.2M8.1 6.1v4.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="personal-copy"><span class="personal-name">Корзина</span><span class="personal-sub">скрыто</span></span>
+              <span class="filter-count" id="trashCount">0</span>
+            </button>
           </div>
           <label class="sort">
             <span class="sort-label">Сортировка</span>
@@ -844,6 +981,17 @@
     <div class="sheet-poster" id="mPoster"></div>
     <div class="sheet-body">
       <p class="eyebrow" id="mEyebrow">Выбор на вечер</p>
+      <div class="sheet-quick">
+        <button class="quick-chip" type="button" id="mCopy">
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.2" y="4.2" width="7.4" height="7.4" rx="1.4" stroke="currentColor" stroke-width="1.15"/><path d="M3.1 9.2H2.7c-.6 0-1.1-.5-1.1-1.1V2.7c0-.6.5-1.1 1.1-1.1h5.4c.6 0 1.1.5 1.1 1.1v.4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></svg>
+          Скопировать название
+        </button>
+        <div class="m-quick-links" id="mQuickLinks" hidden></div>
+        <a class="quick-chip is-link" id="mLink" href="#" target="_blank" rel="noopener">
+          Открыть на Кинопоиске
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.1"/></svg>
+        </a>
+      </div>
       <h2 id="mTitle"></h2>
       <p class="sheet-orig" id="mOrig"></p>
       <p class="sheet-note" id="mNote" hidden></p>
@@ -862,14 +1010,46 @@
         <button class="btn secondary" type="button" id="mWatch">Просмотрено</button>
         <button class="btn secondary" type="button" id="mWaitBtn">В лист ожидания</button>
         <button class="btn secondary" type="button" id="mGoodBtn">В годноту</button>
-        <a class="btn" id="mLink" href="#" target="_blank" rel="noopener">
-          Открыть на Кинопоиске
-          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.1"/></svg>
-        </a>
-        <button class="link-btn" type="button" id="mTrashBtn">В корзину</button>
+        <button class="btn secondary" type="button" id="mTrashBtn">В корзину</button>
         <button class="link-btn" type="button" id="mRemoveBtn" hidden>Убрать из раздела</button>
         <button class="text-link" type="button" id="rerollBtn" style="background:none;border:0;border-bottom:1px solid var(--line-strong);padding:0 0 3px;cursor:pointer;font-family:inherit">Ещё вариант</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="linkModal" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="dialog link-dialog" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+    <button class="close" type="button" data-close aria-label="Закрыть">
+      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <p class="eyebrow" id="linkEyebrow">Быстрая ссылка</p>
+    <h2 id="linkTitle">Добавить ссылку</h2>
+    <p class="dialog-sub">Ссылка сохранится только на этом устройстве. Нажми и удерживай готовую кнопку, чтобы изменить её.</p>
+    <label class="link-field">Название
+      <input id="linkName" type="text" maxlength="28" placeholder="Например, «Смотреть»" autocomplete="off">
+    </label>
+    <label class="link-field">Ссылка
+      <input id="linkUrl" type="url" inputmode="url" placeholder="https://example.com" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="link-color-row">
+      <span class="link-color-label">Цвет кнопки</span>
+      <input id="linkColor" type="color" value="#d8a45c" aria-label="Цвет кнопки">
+      <div class="link-swatches" id="linkSwatches" role="group" aria-label="Быстрый выбор цвета">
+        <button type="button" data-color="#d8a45c" style="--swatch:#d8a45c" aria-label="Янтарный"></button>
+        <button type="button" data-color="#8fb4d9" style="--swatch:#8fb4d9" aria-label="Голубой"></button>
+        <button type="button" data-color="#9ac7a8" style="--swatch:#9ac7a8" aria-label="Зелёный"></button>
+        <button type="button" data-color="#d89a8f" style="--swatch:#d89a8f" aria-label="Терракотовый"></button>
+        <button type="button" data-color="#b7a4d9" style="--swatch:#b7a4d9" aria-label="Лавандовый"></button>
+        <button type="button" data-color="#c7c2b8" style="--swatch:#c7c2b8" aria-label="Серый"></button>
+      </div>
+    </div>
+    <p class="link-error" id="linkError" role="alert" hidden>Проверь ссылку: нужен адрес, начинающийся с http:// или https://.</p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="linkSave">Добавить</button>
+      <button class="link-btn" type="button" id="linkDelete" hidden>Удалить</button>
+      <button class="link-btn" type="button" id="linkCancel">Отмена</button>
     </div>
   </div>
 </div>
@@ -989,6 +1169,20 @@ const DATA = __DATA__;
   const mGoodBtn = document.getElementById('mGoodBtn');
   const mTrashBtn = document.getElementById('mTrashBtn');
   const mRemoveBtn = document.getElementById('mRemoveBtn');
+  const mCopy = document.getElementById('mCopy');
+  const mQuickLinks = document.getElementById('mQuickLinks');
+  const quickLinksEl = document.getElementById('quickLinks');
+  const linkModal = document.getElementById('linkModal');
+  const linkEyebrow = document.getElementById('linkEyebrow');
+  const linkTitle = document.getElementById('linkTitle');
+  const linkName = document.getElementById('linkName');
+  const linkUrl = document.getElementById('linkUrl');
+  const linkColor = document.getElementById('linkColor');
+  const linkSwatches = document.getElementById('linkSwatches');
+  const linkError = document.getElementById('linkError');
+  const linkSave = document.getElementById('linkSave');
+  const linkDelete = document.getElementById('linkDelete');
+  const linkCancel = document.getElementById('linkCancel');
   const mWaitView = document.getElementById('mWaitView');
   const mWaitViewText = document.getElementById('mWaitViewText');
   const mGoodView = document.getElementById('mGoodView');
@@ -1042,6 +1236,8 @@ const DATA = __DATA__;
   let detailId = null;
 
   const LS_STATE = 'polka:watched';
+  const LS_LINKS = 'polka:quick-links';
+  const DEFAULT_LINK_COLOR = '#d8a45c';
   const STATUSES = ['watched', 'waitlist', 'good', 'trash'];
   const STATUS_TITLES = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годнота»', trash: '«Корзина»' };
   const STATUS_TARGETS = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годноту»', trash: '«Корзину»' };
@@ -1055,6 +1251,8 @@ const DATA = __DATA__;
   const initial = loadState();
   let entries = initial.entries;
   let deleted = initial.deleted;
+  let quickLinks = loadQuickLinks();
+  let editingLinkSlot = -1;
   let confirmResolve = null;
   let rolling = false;
   let ratingTarget = null;
@@ -1119,6 +1317,225 @@ const DATA = __DATA__;
   }
   function safeParse(raw, fallback) {
     try { const v = JSON.parse(raw); return v && typeof v === 'object' ? v : fallback; } catch { return fallback; }
+  }
+  function normalizeLinkColor(value) {
+    const color = String(value || '').trim();
+    return /^#[0-9a-f]{6}$/i.test(color) ? color : DEFAULT_LINK_COLOR;
+  }
+  function hexLuminance(hex) {
+    const value = normalizeLinkColor(hex).slice(1);
+    const rgb = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
+    const linear = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  }
+  function contrastRatio(a, b) {
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+  function linkInk(hex) {
+    const luminance = hexLuminance(hex);
+    const dark = '#15110b';
+    const light = '#f8f1e5';
+    return contrastRatio(luminance, hexLuminance(dark)) >= contrastRatio(luminance, hexLuminance(light)) ? dark : light;
+  }
+  function normalizeLinkUrl(value) {
+    let url = String(value || '').trim();
+    if (!url) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = 'https://' + url;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+      return parsed.href;
+    } catch {
+      return '';
+    }
+  }
+  function normalizeLink(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const url = normalizeLinkUrl(raw.url);
+    if (!url) return null;
+    const name = String(raw.name || '').trim().slice(0, 28) || new URL(url).hostname.replace(/^www\./, '');
+    return { name, url, color: normalizeLinkColor(raw.color) };
+  }
+  function loadQuickLinks() {
+    let parsed = safeParse(readStore('local', LS_LINKS), []);
+    if (!Array.isArray(parsed)) parsed = [];
+    return Array.from({ length: 3 }, (_, index) => normalizeLink(parsed[index]));
+  }
+  function saveQuickLinks() {
+    writeStore('local', LS_LINKS, JSON.stringify(quickLinks));
+  }
+  function applyLinkVisual(el, link) {
+    el.classList.toggle('is-empty', !link);
+    el.classList.toggle('is-set', !!link);
+    if (link) {
+      el.style.setProperty('--link-color', link.color);
+      el.style.setProperty('--link-ink', linkInk(link.color));
+    } else {
+      el.style.removeProperty('--link-color');
+      el.style.removeProperty('--link-ink');
+    }
+  }
+  function openLink(slot) {
+    const link = quickLinks[slot];
+    if (!link) return;
+    window.open(link.url, '_blank', 'noopener');
+  }
+  function bindLinkButton(el, slot) {
+    let timer = 0;
+    let longPressed = false;
+    const clear = () => {
+      if (timer) { clearTimeout(timer); timer = 0; }
+    };
+    const start = (event) => {
+      if (!quickLinks[slot]) return;
+      if (event.button != null && event.button !== 0) return;
+      longPressed = false;
+      clear();
+      timer = setTimeout(() => {
+        timer = 0;
+        longPressed = true;
+        if (navigator.vibrate) navigator.vibrate(12);
+        openLinkModal(slot);
+      }, 650);
+    };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', clear);
+    el.addEventListener('pointerleave', clear);
+    el.addEventListener('pointercancel', clear);
+    el.addEventListener('click', (event) => {
+      if (longPressed) {
+        event.preventDefault();
+        longPressed = false;
+        return;
+      }
+      if (quickLinks[slot]) openLink(slot);
+      else openLinkModal(slot);
+    });
+    el.addEventListener('contextmenu', (event) => {
+      if (!quickLinks[slot]) return;
+      event.preventDefault();
+      longPressed = true;
+      openLinkModal(slot);
+    });
+  }
+  function renderCardQuickLinks() {
+    if (!mQuickLinks) return;
+    mQuickLinks.innerHTML = '';
+    const filled = quickLinks.map((link, index) => ({ link, index })).filter((item) => item.link);
+    if (!filled.length) {
+      mQuickLinks.hidden = true;
+      return;
+    }
+    mQuickLinks.hidden = false;
+    for (const { link, index } of filled) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quick-chip is-custom';
+      button.dataset.linkSlot = String(index);
+      button.textContent = link.name;
+      button.style.setProperty('--link-color', link.color);
+      button.style.setProperty('--link-ink', linkInk(link.color));
+      button.setAttribute('aria-label', 'Открыть ссылку «' + link.name + '». Удерживайте, чтобы изменить.');
+      bindLinkButton(button, index);
+      mQuickLinks.appendChild(button);
+    }
+  }
+  function renderQuickLinks() {
+    if (quickLinksEl) {
+      quickLinksEl.querySelectorAll('[data-link-slot]').forEach((button) => {
+        const slot = Number(button.dataset.linkSlot);
+        const link = quickLinks[slot] || null;
+        const label = button.querySelector('.quick-link-label');
+        if (label) label.textContent = link ? link.name : 'Добавить ссылку';
+        applyLinkVisual(button, link);
+        button.setAttribute('aria-label', link
+          ? 'Открыть ссылку «' + link.name + '». Удерживайте, чтобы изменить.'
+          : 'Добавить быструю ссылку');
+      });
+    }
+    renderCardQuickLinks();
+  }
+  function syncLinkSwatches(color) {
+    if (!linkSwatches) return;
+    linkSwatches.querySelectorAll('button[data-color]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.color.toLowerCase() === color.toLowerCase()));
+    });
+  }
+  function openLinkModal(slot) {
+    editingLinkSlot = slot;
+    const link = quickLinks[slot] || null;
+    linkEyebrow.textContent = link ? 'Редактировать ссылку' : 'Быстрая ссылка';
+    linkTitle.textContent = link ? 'Изменить ссылку' : 'Добавить ссылку';
+    linkSave.textContent = link ? 'Сохранить' : 'Добавить';
+    linkDelete.hidden = !link;
+    linkName.value = link ? link.name : '';
+    linkUrl.value = link ? link.url : '';
+    linkColor.value = link ? link.color : DEFAULT_LINK_COLOR;
+    linkError.hidden = true;
+    syncLinkSwatches(linkColor.value);
+    openDialog(linkModal);
+    setTimeout(() => linkName.focus(), 60);
+  }
+  function closeLinkModal() {
+    editingLinkSlot = -1;
+    closeDialog(linkModal);
+  }
+  async function saveQuickLink() {
+    if (editingLinkSlot < 0) return;
+    const url = normalizeLinkUrl(linkUrl.value);
+    if (!url) {
+      linkError.hidden = false;
+      linkUrl.focus();
+      return;
+    }
+    const name = String(linkName.value || '').trim().slice(0, 28) || new URL(url).hostname.replace(/^www\./, '');
+    const color = normalizeLinkColor(linkColor.value);
+    const existing = quickLinks[editingLinkSlot];
+    const changed = existing && (existing.url !== url || existing.name !== name || existing.color !== color);
+    if (changed) {
+      const ok = await askConfirm(
+        'Заменить ссылку?',
+        'Кнопка «' + existing.name + '» уже ведёт на ' + existing.url + '. Заменить её?',
+        'Заменить'
+      );
+      if (!ok) return;
+    }
+    quickLinks[editingLinkSlot] = { name, url, color };
+    saveQuickLinks();
+    renderQuickLinks();
+    closeLinkModal();
+    showToast(existing ? 'Ссылка обновлена' : 'Ссылка добавлена');
+  }
+  async function deleteQuickLink() {
+    if (editingLinkSlot < 0) return;
+    const link = quickLinks[editingLinkSlot];
+    if (!link) return;
+    const ok = await askConfirm('Удалить ссылку?', 'Удалить кнопку «' + link.name + '»?', 'Удалить');
+    if (!ok) return;
+    quickLinks[editingLinkSlot] = null;
+    saveQuickLinks();
+    renderQuickLinks();
+    closeLinkModal();
+    showToast('Ссылка удалена');
+  }
+  async function copyTitle() {
+    const title = mTitle.textContent || '';
+    if (!title) return;
+    try {
+      await navigator.clipboard.writeText(title);
+      showToast('Название скопировано');
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = title;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); showToast('Название скопировано'); }
+      catch { showToast('Не удалось скопировать название'); }
+      area.remove();
+    }
   }
   function normalizeEntry(id, raw) {
     if (!raw) return null;
@@ -1719,6 +2136,30 @@ const DATA = __DATA__;
     });
   });
 
+  if (quickLinksEl) {
+    quickLinksEl.querySelectorAll('[data-link-slot]').forEach((button) => {
+      bindLinkButton(button, Number(button.dataset.linkSlot));
+    });
+    renderQuickLinks();
+  }
+  mCopy.addEventListener('click', copyTitle);
+  linkSave.addEventListener('click', saveQuickLink);
+  linkDelete.addEventListener('click', deleteQuickLink);
+  linkCancel.addEventListener('click', closeLinkModal);
+  linkColor.addEventListener('input', () => syncLinkSwatches(linkColor.value));
+  linkSwatches.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-color]');
+    if (!button) return;
+    linkColor.value = button.dataset.color;
+    syncLinkSwatches(linkColor.value);
+  });
+  linkUrl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); saveQuickLink(); }
+  });
+  linkName.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); linkUrl.focus(); }
+  });
+
   let searchTimer = 0;
   searchInput.addEventListener('input', () => {
     clearTimeout(searchTimer);
@@ -1940,10 +2381,11 @@ const DATA = __DATA__;
 
   closeBtn.addEventListener('click', () => closeDialog(modal));
   modal.querySelector('[data-close]').addEventListener('click', () => { detailId = null; closeDialog(modal); });
-  [watchModal, waitModal, goodModal, confirmModal].forEach((el) => {
+  [linkModal, watchModal, waitModal, goodModal, confirmModal].forEach((el) => {
     el.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
+        if (el === linkModal) closeLinkModal();
+        else if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
         else if (el === waitModal) { detailId = null; closeDialog(waitModal); }
         else if (el === goodModal) { goodTarget = null; closeDialog(goodModal); }
         else if (el === confirmModal) resolveConfirm(false);
@@ -1960,6 +2402,7 @@ const DATA = __DATA__;
 
   const closeTopDialog = () => {
     if (!confirmModal.hidden) { resolveConfirm(false); return true; }
+    if (!linkModal.hidden) { closeLinkModal(); return true; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return true; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return true; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return true; }
@@ -1985,6 +2428,7 @@ const DATA = __DATA__;
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!confirmModal.hidden) { resolveConfirm(false); return; }
+    if (!linkModal.hidden) { closeLinkModal(); return; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return; }

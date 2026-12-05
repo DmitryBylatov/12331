@@ -30,6 +30,20 @@ const DATA = __DATA__;
   const mGoodBtn = document.getElementById('mGoodBtn');
   const mTrashBtn = document.getElementById('mTrashBtn');
   const mRemoveBtn = document.getElementById('mRemoveBtn');
+  const mCopy = document.getElementById('mCopy');
+  const mQuickLinks = document.getElementById('mQuickLinks');
+  const quickLinksEl = document.getElementById('quickLinks');
+  const linkModal = document.getElementById('linkModal');
+  const linkEyebrow = document.getElementById('linkEyebrow');
+  const linkTitle = document.getElementById('linkTitle');
+  const linkName = document.getElementById('linkName');
+  const linkUrl = document.getElementById('linkUrl');
+  const linkColor = document.getElementById('linkColor');
+  const linkSwatches = document.getElementById('linkSwatches');
+  const linkError = document.getElementById('linkError');
+  const linkSave = document.getElementById('linkSave');
+  const linkDelete = document.getElementById('linkDelete');
+  const linkCancel = document.getElementById('linkCancel');
   const mWaitView = document.getElementById('mWaitView');
   const mWaitViewText = document.getElementById('mWaitViewText');
   const mGoodView = document.getElementById('mGoodView');
@@ -83,6 +97,8 @@ const DATA = __DATA__;
   let detailId = null;
 
   const LS_STATE = 'polka:watched';
+  const LS_LINKS = 'polka:quick-links';
+  const DEFAULT_LINK_COLOR = '#d8a45c';
   const STATUSES = ['watched', 'waitlist', 'good', 'trash'];
   const STATUS_TITLES = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годнота»', trash: '«Корзина»' };
   const STATUS_TARGETS = { watched: '«Просмотрено»', waitlist: '«Лист ожидания»', good: '«Годноту»', trash: '«Корзину»' };
@@ -96,6 +112,8 @@ const DATA = __DATA__;
   const initial = loadState();
   let entries = initial.entries;
   let deleted = initial.deleted;
+  let quickLinks = loadQuickLinks();
+  let editingLinkSlot = -1;
   let confirmResolve = null;
   let rolling = false;
   let ratingTarget = null;
@@ -160,6 +178,225 @@ const DATA = __DATA__;
   }
   function safeParse(raw, fallback) {
     try { const v = JSON.parse(raw); return v && typeof v === 'object' ? v : fallback; } catch { return fallback; }
+  }
+  function normalizeLinkColor(value) {
+    const color = String(value || '').trim();
+    return /^#[0-9a-f]{6}$/i.test(color) ? color : DEFAULT_LINK_COLOR;
+  }
+  function hexLuminance(hex) {
+    const value = normalizeLinkColor(hex).slice(1);
+    const rgb = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
+    const linear = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  }
+  function contrastRatio(a, b) {
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+  function linkInk(hex) {
+    const luminance = hexLuminance(hex);
+    const dark = '#15110b';
+    const light = '#f8f1e5';
+    return contrastRatio(luminance, hexLuminance(dark)) >= contrastRatio(luminance, hexLuminance(light)) ? dark : light;
+  }
+  function normalizeLinkUrl(value) {
+    let url = String(value || '').trim();
+    if (!url) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = 'https://' + url;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+      return parsed.href;
+    } catch {
+      return '';
+    }
+  }
+  function normalizeLink(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const url = normalizeLinkUrl(raw.url);
+    if (!url) return null;
+    const name = String(raw.name || '').trim().slice(0, 28) || new URL(url).hostname.replace(/^www\./, '');
+    return { name, url, color: normalizeLinkColor(raw.color) };
+  }
+  function loadQuickLinks() {
+    let parsed = safeParse(readStore('local', LS_LINKS), []);
+    if (!Array.isArray(parsed)) parsed = [];
+    return Array.from({ length: 3 }, (_, index) => normalizeLink(parsed[index]));
+  }
+  function saveQuickLinks() {
+    writeStore('local', LS_LINKS, JSON.stringify(quickLinks));
+  }
+  function applyLinkVisual(el, link) {
+    el.classList.toggle('is-empty', !link);
+    el.classList.toggle('is-set', !!link);
+    if (link) {
+      el.style.setProperty('--link-color', link.color);
+      el.style.setProperty('--link-ink', linkInk(link.color));
+    } else {
+      el.style.removeProperty('--link-color');
+      el.style.removeProperty('--link-ink');
+    }
+  }
+  function openLink(slot) {
+    const link = quickLinks[slot];
+    if (!link) return;
+    window.open(link.url, '_blank', 'noopener');
+  }
+  function bindLinkButton(el, slot) {
+    let timer = 0;
+    let longPressed = false;
+    const clear = () => {
+      if (timer) { clearTimeout(timer); timer = 0; }
+    };
+    const start = (event) => {
+      if (!quickLinks[slot]) return;
+      if (event.button != null && event.button !== 0) return;
+      longPressed = false;
+      clear();
+      timer = setTimeout(() => {
+        timer = 0;
+        longPressed = true;
+        if (navigator.vibrate) navigator.vibrate(12);
+        openLinkModal(slot);
+      }, 650);
+    };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', clear);
+    el.addEventListener('pointerleave', clear);
+    el.addEventListener('pointercancel', clear);
+    el.addEventListener('click', (event) => {
+      if (longPressed) {
+        event.preventDefault();
+        longPressed = false;
+        return;
+      }
+      if (quickLinks[slot]) openLink(slot);
+      else openLinkModal(slot);
+    });
+    el.addEventListener('contextmenu', (event) => {
+      if (!quickLinks[slot]) return;
+      event.preventDefault();
+      longPressed = true;
+      openLinkModal(slot);
+    });
+  }
+  function renderCardQuickLinks() {
+    if (!mQuickLinks) return;
+    mQuickLinks.innerHTML = '';
+    const filled = quickLinks.map((link, index) => ({ link, index })).filter((item) => item.link);
+    if (!filled.length) {
+      mQuickLinks.hidden = true;
+      return;
+    }
+    mQuickLinks.hidden = false;
+    for (const { link, index } of filled) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quick-chip is-custom';
+      button.dataset.linkSlot = String(index);
+      button.textContent = link.name;
+      button.style.setProperty('--link-color', link.color);
+      button.style.setProperty('--link-ink', linkInk(link.color));
+      button.setAttribute('aria-label', 'Открыть ссылку «' + link.name + '». Удерживайте, чтобы изменить.');
+      bindLinkButton(button, index);
+      mQuickLinks.appendChild(button);
+    }
+  }
+  function renderQuickLinks() {
+    if (quickLinksEl) {
+      quickLinksEl.querySelectorAll('[data-link-slot]').forEach((button) => {
+        const slot = Number(button.dataset.linkSlot);
+        const link = quickLinks[slot] || null;
+        const label = button.querySelector('.quick-link-label');
+        if (label) label.textContent = link ? link.name : 'Добавить ссылку';
+        applyLinkVisual(button, link);
+        button.setAttribute('aria-label', link
+          ? 'Открыть ссылку «' + link.name + '». Удерживайте, чтобы изменить.'
+          : 'Добавить быструю ссылку');
+      });
+    }
+    renderCardQuickLinks();
+  }
+  function syncLinkSwatches(color) {
+    if (!linkSwatches) return;
+    linkSwatches.querySelectorAll('button[data-color]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.color.toLowerCase() === color.toLowerCase()));
+    });
+  }
+  function openLinkModal(slot) {
+    editingLinkSlot = slot;
+    const link = quickLinks[slot] || null;
+    linkEyebrow.textContent = link ? 'Редактировать ссылку' : 'Быстрая ссылка';
+    linkTitle.textContent = link ? 'Изменить ссылку' : 'Добавить ссылку';
+    linkSave.textContent = link ? 'Сохранить' : 'Добавить';
+    linkDelete.hidden = !link;
+    linkName.value = link ? link.name : '';
+    linkUrl.value = link ? link.url : '';
+    linkColor.value = link ? link.color : DEFAULT_LINK_COLOR;
+    linkError.hidden = true;
+    syncLinkSwatches(linkColor.value);
+    openDialog(linkModal);
+    setTimeout(() => linkName.focus(), 60);
+  }
+  function closeLinkModal() {
+    editingLinkSlot = -1;
+    closeDialog(linkModal);
+  }
+  async function saveQuickLink() {
+    if (editingLinkSlot < 0) return;
+    const url = normalizeLinkUrl(linkUrl.value);
+    if (!url) {
+      linkError.hidden = false;
+      linkUrl.focus();
+      return;
+    }
+    const name = String(linkName.value || '').trim().slice(0, 28) || new URL(url).hostname.replace(/^www\./, '');
+    const color = normalizeLinkColor(linkColor.value);
+    const existing = quickLinks[editingLinkSlot];
+    const changed = existing && (existing.url !== url || existing.name !== name || existing.color !== color);
+    if (changed) {
+      const ok = await askConfirm(
+        'Заменить ссылку?',
+        'Кнопка «' + existing.name + '» уже ведёт на ' + existing.url + '. Заменить её?',
+        'Заменить'
+      );
+      if (!ok) return;
+    }
+    quickLinks[editingLinkSlot] = { name, url, color };
+    saveQuickLinks();
+    renderQuickLinks();
+    closeLinkModal();
+    showToast(existing ? 'Ссылка обновлена' : 'Ссылка добавлена');
+  }
+  async function deleteQuickLink() {
+    if (editingLinkSlot < 0) return;
+    const link = quickLinks[editingLinkSlot];
+    if (!link) return;
+    const ok = await askConfirm('Удалить ссылку?', 'Удалить кнопку «' + link.name + '»?', 'Удалить');
+    if (!ok) return;
+    quickLinks[editingLinkSlot] = null;
+    saveQuickLinks();
+    renderQuickLinks();
+    closeLinkModal();
+    showToast('Ссылка удалена');
+  }
+  async function copyTitle() {
+    const title = mTitle.textContent || '';
+    if (!title) return;
+    try {
+      await navigator.clipboard.writeText(title);
+      showToast('Название скопировано');
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = title;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); showToast('Название скопировано'); }
+      catch { showToast('Не удалось скопировать название'); }
+      area.remove();
+    }
   }
   function normalizeEntry(id, raw) {
     if (!raw) return null;
@@ -760,6 +997,30 @@ const DATA = __DATA__;
     });
   });
 
+  if (quickLinksEl) {
+    quickLinksEl.querySelectorAll('[data-link-slot]').forEach((button) => {
+      bindLinkButton(button, Number(button.dataset.linkSlot));
+    });
+    renderQuickLinks();
+  }
+  mCopy.addEventListener('click', copyTitle);
+  linkSave.addEventListener('click', saveQuickLink);
+  linkDelete.addEventListener('click', deleteQuickLink);
+  linkCancel.addEventListener('click', closeLinkModal);
+  linkColor.addEventListener('input', () => syncLinkSwatches(linkColor.value));
+  linkSwatches.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-color]');
+    if (!button) return;
+    linkColor.value = button.dataset.color;
+    syncLinkSwatches(linkColor.value);
+  });
+  linkUrl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); saveQuickLink(); }
+  });
+  linkName.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); linkUrl.focus(); }
+  });
+
   let searchTimer = 0;
   searchInput.addEventListener('input', () => {
     clearTimeout(searchTimer);
@@ -981,10 +1242,11 @@ const DATA = __DATA__;
 
   closeBtn.addEventListener('click', () => closeDialog(modal));
   modal.querySelector('[data-close]').addEventListener('click', () => { detailId = null; closeDialog(modal); });
-  [watchModal, waitModal, goodModal, confirmModal].forEach((el) => {
+  [linkModal, watchModal, waitModal, goodModal, confirmModal].forEach((el) => {
     el.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
+        if (el === linkModal) closeLinkModal();
+        else if (el === watchModal) { ratingTarget = null; closeDialog(watchModal); }
         else if (el === waitModal) { detailId = null; closeDialog(waitModal); }
         else if (el === goodModal) { goodTarget = null; closeDialog(goodModal); }
         else if (el === confirmModal) resolveConfirm(false);
@@ -1001,6 +1263,7 @@ const DATA = __DATA__;
 
   const closeTopDialog = () => {
     if (!confirmModal.hidden) { resolveConfirm(false); return true; }
+    if (!linkModal.hidden) { closeLinkModal(); return true; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return true; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return true; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return true; }
@@ -1026,6 +1289,7 @@ const DATA = __DATA__;
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!confirmModal.hidden) { resolveConfirm(false); return; }
+    if (!linkModal.hidden) { closeLinkModal(); return; }
     if (!watchModal.hidden) { ratingTarget = null; closeDialog(watchModal); return; }
     if (!waitModal.hidden) { detailId = null; closeDialog(waitModal); return; }
     if (!goodModal.hidden) { goodTarget = null; closeDialog(goodModal); return; }

@@ -95,13 +95,13 @@
   .hero{padding:clamp(36px,5vw,64px) 0 0; position:relative; overflow:hidden}
   .hero-wrap{position:relative; z-index:1}
   .hero-top{
-    display:flex; align-items:center; justify-content:flex-start;
-    gap:10px 12px; flex-wrap:wrap; margin-bottom:44px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; margin-bottom:44px;
   }
-  .quick-links{display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0}
+  .quick-links{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:min(460px,100%)}
   .quick-link{
     display:inline-flex; align-items:center; justify-content:center;
-    min-height:44px; max-width:220px; padding:10px 14px;
+    width:100%; min-height:44px; padding:10px 14px;
     border:1px dashed var(--line-strong); border-radius:5px;
     background:rgba(242,236,225,.035); color:var(--muted);
     font:inherit; font-size:12px; line-height:1.15; cursor:pointer;
@@ -278,43 +278,29 @@
   .personal-hint{font-size:8.5px; line-height:1.1; color:var(--faint); letter-spacing:.1em; text-transform:uppercase}
   .personal-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; flex:1 1 auto; min-width:0}
   .toolbar-personal .personal-card{
-    display:flex; align-items:center; gap:9px; min-width:0; min-height:52px;
-    padding:9px 10px; text-align:left;
-    border:1px solid var(--tone-border); border-radius:7px;
-    background:var(--tone-bg); color:var(--ink-2);
-    transition:background .2s, border-color .2s, box-shadow .2s, transform .2s;
+    display:flex; align-items:center; gap:10px; min-width:0; min-height:52px;
+    padding:9px 12px; text-align:left;
+    border:1px solid var(--line); border-radius:7px;
+    background:rgba(242,236,225,.025); color:var(--ink-2);
+    transition:background .2s, border-color .2s, transform .2s;
   }
-  .toolbar-personal .personal-card:hover{background:var(--tone-bg-hover); border-color:var(--tone); color:var(--ink)}
+  .toolbar-personal .personal-card:hover{background:rgba(242,236,225,.055); border-color:var(--line-strong); color:var(--ink)}
   .toolbar-personal .personal-card[aria-pressed="true"]{
-    background:var(--tone-bg-active); border-color:var(--tone); color:var(--ink);
-    box-shadow:inset 0 0 0 1px var(--tone-line);
+    background:rgba(242,236,225,.09); border-color:var(--ink-2); color:var(--ink);
   }
   .toolbar-personal .filter[aria-pressed="true"]::after{display:none}
   .toolbar-personal .personal-card:active{transform:translateY(1px)}
-  .personal-icon{
-    flex:none; display:grid; place-items:center; width:26px; height:26px;
-    border-radius:6px; background:var(--tone-icon-bg); color:var(--tone);
-  }
-  .personal-icon svg{width:14px; height:14px}
-  .personal-copy{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1}
   .personal-name{
-    font-size:11.5px; line-height:1.1; color:var(--ink-2);
+    flex:1; font-size:11.5px; line-height:1.1; color:inherit;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
-  .personal-sub{font-size:8px; line-height:1; color:var(--faint); letter-spacing:.055em; text-transform:uppercase}
-  .personal-card[aria-pressed="true"] .personal-name{color:var(--ink)}
-  .personal-card[aria-pressed="true"] .personal-sub{color:var(--tone)}
   .toolbar-personal .personal-card .filter-count{
     margin-left:auto; min-width:20px; height:20px; padding:0 5px;
-    background:var(--tone-badge); color:var(--tone); font-size:10px;
+    background:rgba(242,236,225,.08); color:var(--muted); font-size:10px;
   }
   .toolbar-personal .personal-card[aria-pressed="true"] .filter-count{
-    background:var(--tone-badge); color:var(--tone);
+    background:rgba(242,236,225,.13); color:var(--ink);
   }
-  .personal-card[data-tone="watched"]{--tone:#9ac7a8;--tone-bg:rgba(154,199,168,.065);--tone-bg-hover:rgba(154,199,168,.11);--tone-bg-active:rgba(154,199,168,.16);--tone-border:rgba(154,199,168,.2);--tone-line:rgba(154,199,168,.45);--tone-icon-bg:rgba(154,199,168,.13);--tone-badge:rgba(154,199,168,.16)}
-  .personal-card[data-tone="waitlist"]{--tone:#8fb4d9;--tone-bg:rgba(143,180,217,.065);--tone-bg-hover:rgba(143,180,217,.11);--tone-bg-active:rgba(143,180,217,.16);--tone-border:rgba(143,180,217,.2);--tone-line:rgba(143,180,217,.45);--tone-icon-bg:rgba(143,180,217,.13);--tone-badge:rgba(143,180,217,.16)}
-  .personal-card[data-tone="good"]{--tone:#d8a45c;--tone-bg:rgba(216,164,92,.065);--tone-bg-hover:rgba(216,164,92,.11);--tone-bg-active:rgba(216,164,92,.16);--tone-border:rgba(216,164,92,.22);--tone-line:rgba(216,164,92,.48);--tone-icon-bg:rgba(216,164,92,.13);--tone-badge:rgba(216,164,92,.16)}
-  .personal-card[data-tone="trash"]{--tone:#d89a8f;--tone-bg:rgba(216,154,143,.06);--tone-bg-hover:rgba(216,154,143,.1);--tone-bg-active:rgba(216,154,143,.15);--tone-border:rgba(216,154,143,.2);--tone-line:rgba(216,154,143,.43);--tone-icon-bg:rgba(216,154,143,.12);--tone-badge:rgba(216,154,143,.15)}
   .filters{display:flex; gap:2px; flex:none; flex-wrap:wrap}
   .filter{
     position:relative; background:none; border:0; border-radius:3px;
@@ -782,8 +768,8 @@
     .filters::-webkit-scrollbar{display:none}
     .filter{flex:0 0 auto; padding:8px 9px}
     .search{margin-top:8px}
-    .quick-links{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; width:100%}
-    .quick-link{width:100%; max-width:none; min-height:42px; padding:9px 6px; font-size:10px}
+    .quick-links{grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; width:100%}
+    .quick-link{min-height:42px; padding:9px 8px; font-size:10.5px}
     .toolbar-personal{display:block}
     .personal-head{flex-direction:row; align-items:baseline; gap:8px; min-width:0; margin-bottom:8px}
     .personal-grid{grid-template-columns:1fr 1fr; gap:8px}
@@ -849,6 +835,7 @@
           <button class="quick-link is-empty" type="button" data-link-slot="0"><span class="quick-link-label">Добавить ссылку</span></button>
           <button class="quick-link is-empty" type="button" data-link-slot="1"><span class="quick-link-label">Добавить ссылку</span></button>
           <button class="quick-link is-empty" type="button" data-link-slot="2"><span class="quick-link-label">Добавить ссылку</span></button>
+          <button class="quick-link is-empty" type="button" data-link-slot="3"><span class="quick-link-label">Добавить ссылку</span></button>
         </div>
         <button class="btn" id="randomBtn" type="button">
           <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="11.6" height="11.6" rx="2.2" stroke="currentColor" stroke-width="1.1"/><circle cx="4.7" cy="4.7" r=".9" fill="currentColor"/><circle cx="9.3" cy="9.3" r=".9" fill="currentColor"/><circle cx="9.3" cy="4.7" r=".9" fill="currentColor"/></svg>
@@ -896,24 +883,20 @@
             <span class="personal-hint">Личные папки</span>
           </div>
           <div class="personal-grid" role="group" aria-label="Мои списки">
-            <button class="filter personal-card" type="button" data-filter="watched" data-tone="watched" aria-pressed="false">
-              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2.2 7.2l3 3 6.6-6.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="personal-copy"><span class="personal-name">Просмотрено</span><span class="personal-sub">с оценкой</span></span>
+            <button class="filter personal-card" type="button" data-filter="watched" aria-pressed="false">
+              <span class="personal-name">Просмотрено</span>
               <span class="filter-count" id="watchedCount">0</span>
             </button>
-            <button class="filter personal-card" type="button" data-filter="waitlist" data-tone="waitlist" aria-pressed="false">
-              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.2"/><path d="M7 4.2v3.2l2.2 1.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-              <span class="personal-copy"><span class="personal-name">Лист ожидания</span><span class="personal-sub">отложено</span></span>
+            <button class="filter personal-card" type="button" data-filter="waitlist" aria-pressed="false">
+              <span class="personal-name">Лист ожидания</span>
               <span class="filter-count" id="waitlistCount">0</span>
             </button>
-            <button class="filter personal-card" type="button" data-filter="good" data-tone="good" aria-pressed="false" title="Реальная годнота">
-              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1.7l1.55 3.15 3.48.5-2.52 2.45.6 3.47L7 9.63l-3.11 1.64.6-3.47L1.97 5.35l3.48-.5L7 1.7z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></span>
-              <span class="personal-copy"><span class="personal-name">Годнота</span><span class="personal-sub">любимое</span></span>
+            <button class="filter personal-card" type="button" data-filter="good" aria-pressed="false" title="Реальная годнота">
+              <span class="personal-name">Годнота</span>
               <span class="filter-count" id="goodCount">0</span>
             </button>
-            <button class="filter personal-card" type="button" data-filter="trash" data-tone="trash" aria-pressed="false">
-              <span class="personal-icon" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2.4 4h9.2M5.2 4V2.7h3.6V4M4.1 4l.6 8.2h4.6L9.9 4M5.9 6.1v4.2M8.1 6.1v4.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="personal-copy"><span class="personal-name">Корзина</span><span class="personal-sub">скрыто</span></span>
+            <button class="filter personal-card" type="button" data-filter="trash" aria-pressed="false">
+              <span class="personal-name">Корзина</span>
               <span class="filter-count" id="trashCount">0</span>
             </button>
           </div>
@@ -1359,7 +1342,7 @@ const DATA = __DATA__;
   function loadQuickLinks() {
     let parsed = safeParse(readStore('local', LS_LINKS), []);
     if (!Array.isArray(parsed)) parsed = [];
-    return Array.from({ length: 3 }, (_, index) => normalizeLink(parsed[index]));
+    return Array.from({ length: 4 }, (_, index) => normalizeLink(parsed[index]));
   }
   function saveQuickLinks() {
     writeStore('local', LS_LINKS, JSON.stringify(quickLinks));

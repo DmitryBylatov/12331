@@ -220,7 +220,7 @@ const DATA = __DATA__;
   function loadQuickLinks() {
     let parsed = safeParse(readStore('local', LS_LINKS), []);
     if (!Array.isArray(parsed)) parsed = [];
-    return Array.from({ length: 3 }, (_, index) => normalizeLink(parsed[index]));
+    return Array.from({ length: 4 }, (_, index) => normalizeLink(parsed[index]));
   }
   function saveQuickLinks() {
     writeStore('local', LS_LINKS, JSON.stringify(quickLinks));
